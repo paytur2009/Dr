@@ -1,0 +1,1932 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover" />
+  <meta name="theme-color" content="#070b14" />
+  <title>Поліно, це тобі</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --bg-mid: #101728;
+      --velvet-deep: #3d0914;
+      --velvet-mid: #631122;
+      --velvet-light: #871c32;
+      --gold-1: #fff3c4;
+      --gold-2: #e6be6c;
+      --gold-3: #b08332;
+      --paper-1: #fffaf0;
+      --paper-2: #f3e4cd;
+      --ink: #34211c;
+      --noise-svg: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #f8f1e7;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(165, 38, 62, 0.28) 0%, rgba(16, 23, 40, 0.86) 44%, var(--bg-dark) 100%),
+        linear-gradient(180deg, var(--bg-mid) 0%, var(--bg-dark) 100%);
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: max(64px, calc(env(safe-area-inset-top, 0px) + 54px)) 14px max(150px, calc(env(safe-area-inset-bottom, 0px) + 128px));
+    }
+
+    @media (max-width: 380px) {
+      body { padding-left: 10px; padding-right: 10px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .bokeh { animation: none !important; }
+      h1.gold-foil-title, h2.gold-foil-title, .btn-primary { animation: none !important; }
+    }
+
+    #celebrationCanvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 120;
+    }
+
+    #errBar {
+      display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      background: rgba(118, 13, 42, 0.96); color: #fff5dc;
+      font-size: 12px; font-weight: 600; padding: 8px 14px; text-align: center;
+      border-bottom: 1px solid rgba(230, 190, 108, 0.4);
+    }
+
+    .ambient-particles { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+    .bokeh {
+      position: absolute; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 228, 160, 0.42) 0%, rgba(230, 190, 108, 0.08) 60%, transparent 100%);
+      animation: floatDust linear infinite;
+    }
+    .bokeh.b1 { width: 140px; height: 140px; left: 8%; top: 14%; animation-duration: 18s; opacity: 0.45; }
+    .bokeh.b2 { width: 90px; height: 90px; right: 10%; top: 22%; animation-duration: 14s; animation-delay: -4s; opacity: 0.35; }
+    .bokeh.b3 { width: 180px; height: 180px; left: 16%; bottom: 12%; animation-duration: 22s; animation-delay: -8s; opacity: 0.28; }
+    .bokeh.b4 { width: 110px; height: 110px; right: 14%; bottom: 16%; animation-duration: 16s; animation-delay: -2s; opacity: 0.38; }
+    .bokeh.b5 { width: 6px; height: 6px; left: 26%; top: 36%; animation-duration: 9s; opacity: 0.85; background: #ffe7a3; box-shadow: 0 0 12px #ffd36e; }
+    .bokeh.b6 { width: 5px; height: 5px; right: 24%; top: 30%; animation-duration: 11s; animation-delay: -3s; opacity: 0.8; background: #ffe7a3; box-shadow: 0 0 10px #ffd36e; }
+    .bokeh.b7 { width: 4px; height: 4px; left: 62%; bottom: 28%; animation-duration: 10s; animation-delay: -5s; opacity: 0.75; background: #fff0c2; box-shadow: 0 0 10px #ffd36e; }
+
+    @keyframes floatDust {
+      0%, 100% { transform: translateY(0) translateX(0) scale(1); }
+      50% { transform: translateY(-22px) translateX(12px) scale(1.06); }
+    }
+    @keyframes foilShimmer {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes envelopeBreath {
+      0%, 100% { box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72), 0 0 36px rgba(135, 28, 50, 0.22), 0 0 0 1px rgba(230, 190, 108, 0.28), inset 0 1px 0 rgba(255, 220, 180, 0.22); }
+      50% { box-shadow: 0 30px 68px rgba(0, 0, 0, 0.76), 0 0 54px rgba(230, 190, 108, 0.34), 0 0 0 1px rgba(255, 243, 196, 0.44), inset 0 1px 0 rgba(255, 220, 180, 0.32); }
+    }
+
+    .top-bar {
+      position: fixed; top: max(12px, env(safe-area-inset-top, 0px));
+      left: 50%; transform: translateX(-50%);
+      width: min(94vw, 440px); display: flex; align-items: center; gap: 10px; z-index: 60;
+    }
+    .progress-track {
+      flex: 1; height: 5px; border-radius: 999px;
+      background: rgba(230, 190, 108, 0.16); border: 1px solid rgba(230, 190, 108, 0.25); overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; width: 16.66%; border-radius: 999px;
+      background: linear-gradient(90deg, #b08332, #fff3c4, #e6be6c);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .progress-label {
+      font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: var(--gold-1);
+      min-width: 30px; text-align: center; cursor: pointer; user-select: none;
+      padding: 4px 6px; border-radius: 8px; touch-action: manipulation;
+    }
+    #musicBtn {
+      width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%;
+      border: 1px solid rgba(230, 190, 108, 0.48); background: rgba(16, 23, 40, 0.85);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      color: var(--gold-1); font-size: 16px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; touch-action: manipulation;
+      transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+    #musicBtn:active { transform: scale(0.94); }
+    #musicBtn.is-playing { box-shadow: 0 0 14px rgba(230, 190, 108, 0.45); border-color: var(--gold-1); }
+
+    .hub-nav-wrap {
+      position: fixed; bottom: max(12px, env(safe-area-inset-bottom, 0px));
+      left: 50%; transform: translateX(-50%); z-index: 65; max-width: 96vw;
+      border-radius: 999px; background: rgba(16, 23, 40, 0.9);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(230, 190, 108, 0.34);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65); overflow: hidden;
+    }
+    .hub-nav {
+      display: flex; align-items: center; gap: 4px; padding: 6px 10px;
+      overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
+      -webkit-mask-image: linear-gradient(to right, transparent, black 18px, black calc(100% - 18px), transparent);
+      mask-image: linear-gradient(to right, transparent, black 18px, black calc(100% - 18px), transparent);
+    }
+    .hub-nav::-webkit-scrollbar { display: none; }
+    .hub-tab {
+      border: none; background: transparent; color: rgba(248, 241, 231, 0.72);
+      font-family: inherit; font-size: clamp(11px, 3vw, 12px); font-weight: 600;
+      padding: 8px 12px; border-radius: 999px; white-space: nowrap; cursor: pointer;
+      touch-action: manipulation; transition: background 0.2s ease, color 0.2s ease;
+    }
+    .hub-tab.is-active {
+      background: linear-gradient(120deg, #b88a38 0%, #f5db93 45%, #d4a64a 100%);
+      color: #241608; font-weight: 700;
+    }
+
+    .app-screen {
+      display: none; position: relative; width: 100%; max-width: 460px;
+      flex-direction: column; align-items: center; text-align: center; z-index: 2;
+      animation: screenFade 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .app-screen.is-active { display: flex; }
+    @keyframes screenFade {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stage {
+      position: relative; width: 100%; max-width: 440px;
+      display: flex; flex-direction: column; align-items: center; text-align: center; isolation: isolate;
+    }
+    .header-group {
+      margin-bottom: 32px;
+      transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .stage[data-state="cracking"] .header-group,
+    .stage[data-state="opening"] .header-group,
+    .stage[data-state="peek"] .header-group,
+    .stage[data-state="pulled"] .header-group,
+    .stage[data-state="expanding"] .header-group,
+    .stage[data-state="reading"] .header-group,
+    .stage[data-state="collapsing"] .header-group {
+      opacity: 0; transform: translateY(-14px); pointer-events: none;
+    }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--gold-1); background: rgba(230, 190, 108, 0.12);
+      border: 1px solid rgba(230, 190, 108, 0.34); margin-bottom: 12px;
+    }
+
+    h1.gold-foil-title, h2.gold-foil-title {
+      margin: 0; font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: clamp(28px, 8vw, 44px); font-weight: 700; letter-spacing: 0.01em; line-height: 1.08;
+      background: linear-gradient(115deg, #b88a38 0%, #fff4cb 25%, #e4bc69 48%, #fff8dc 70%, #a87b2d 100%);
+      background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent;
+      text-shadow: 0 2px 14px rgba(230, 190, 108, 0.22);
+      animation: foilShimmer 4.8s ease-in-out infinite;
+    }
+    h2.gold-foil-title { font-size: clamp(24px, 6.8vw, 34px); }
+
+    .hint { margin: 10px 0 0; font-size: clamp(12.5px, 3.4vw, 14px); color: rgba(248, 241, 231, 0.76); line-height: 1.45; }
+
+    .envelope-scene {
+      position: relative; width: min(340px, 88vw); height: 224px; margin: 66px auto 0;
+      perspective: 1200px; cursor: pointer; touch-action: manipulation; user-select: none;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+    .stage.is-resetting * { transition: none !important; animation: none !important; }
+    .stage[data-state="opening"] .envelope-scene,
+    .stage[data-state="peek"] .envelope-scene { transform: translateY(44px); }
+    .stage[data-state="pulled"] .envelope-scene,
+    .stage[data-state="expanding"] .envelope-scene { transform: translateY(86px) scale(0.92); }
+    .stage[data-state="reading"] .envelope-scene,
+    .stage[data-state="collapsing"] .envelope-scene { transform: translateY(86px) scale(0.92); opacity: 0; pointer-events: none; }
+
+    .envelope-shadow {
+      position: absolute; left: 8%; right: 8%; bottom: -24px; height: 30px; border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.72) 0%, transparent 72%); pointer-events: none; z-index: 0;
+    }
+    .envelope-tilt { position: relative; width: 100%; height: 100%; --mx: 50%; --my: 40%; will-change: transform; }
+    .envelope {
+      position: relative; width: 100%; height: 100%; border-radius: 16px;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.72), 0 0 42px rgba(135, 28, 50, 0.22), 0 0 0 1px rgba(230, 190, 108, 0.28), inset 0 1px 0 rgba(255, 220, 180, 0.22);
+      transform: translateZ(0);
+    }
+    .stage[data-state="closed"] .envelope {
+      animation: envelopeBreath 3.8s ease-in-out infinite;
+    }
+
+    .env-back::after, .env-pocket::after, .full-card::after {
+      content: ""; position: absolute; inset: 0; background-image: var(--noise-svg);
+      background-size: 160px 160px; mix-blend-mode: overlay; opacity: 0.1; pointer-events: none; border-radius: inherit;
+    }
+    .env-sheen {
+      position: absolute; inset: 0; border-radius: 16px;
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 40%), rgba(255, 232, 186, 0.2) 0%, rgba(255, 232, 186, 0.04) 38%, transparent 72%);
+      mix-blend-mode: soft-light; pointer-events: none; z-index: 6; opacity: 0.9;
+    }
+    .env-back {
+      position: absolute; inset: 0; border-radius: 16px;
+      background: radial-gradient(circle at 50% 28%, #8f1d35 0%, #5c0f20 58%, var(--velvet-deep) 100%);
+      border: 1px solid rgba(230, 190, 108, 0.28); z-index: 2; overflow: hidden;
+    }
+    .card-mask {
+      position: absolute; left: 14px; right: 14px; bottom: 14px; top: -224px;
+      overflow: hidden; z-index: 3; pointer-events: none; border-radius: 0 0 12px 12px;
+      transition: z-index 0s linear 0.2s;
+    }
+    .stage[data-state="pulled"] .card-mask { overflow: visible; z-index: 12; transition: z-index 0s linear 0.15s; }
+    .card-inside {
+      position: absolute; left: 6px; right: 6px; bottom: 0; height: 210px; border-radius: 14px;
+      background: linear-gradient(180deg, var(--paper-1) 0%, var(--paper-2) 100%); color: var(--ink);
+      padding: 22px 20px 18px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+      text-align: center; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4); border: 1px solid rgba(180, 140, 72, 0.48);
+      transform: translateY(10px) rotate(0deg) scale(1);
+      transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease; will-change: transform;
+    }
+    .stage[data-state="opening"] .card-inside, .stage[data-state="peek"] .card-inside { transform: translateY(-102px) rotate(0deg) scale(1); box-shadow: 0 22px 44px rgba(0, 0, 0, 0.48); }
+    .stage[data-state="opening"] .card-inside { transition-delay: 0.3s; }
+    .stage[data-state="pulled"] .card-inside { transform: translateY(-168px) rotate(-1.6deg) scale(1.04); box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65), 0 0 34px rgba(230, 190, 108, 0.26); animation: cardFloat 2.8s ease-in-out 0.65s infinite; }
+    .stage[data-state="expanding"] .card-inside { transform: translateY(-174px) rotate(0deg) scale(1.06); animation: none; }
+    @keyframes cardFloat {
+      0%, 100% { transform: translateY(-168px) rotate(-1.6deg) scale(1.04); }
+      50% { transform: translateY(-176px) rotate(1.1deg) scale(1.05); }
+    }
+    .card-inside .deco-line { width: 44px; height: 1px; background: linear-gradient(90deg, transparent, rgba(158, 110, 36, 0.65), transparent); margin-bottom: 10px; }
+    .card-inside .mini-tag { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #8f601c; margin-bottom: 6px; }
+    .card-inside h3 { margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 22px; font-weight: 700; color: #5b1222; line-height: 1.15; }
+    .card-inside .pull-snippet { margin: 12px 0 0; font-size: 12.5px; line-height: 1.48; color: #543931; opacity: 0; max-height: 0; overflow: hidden; transition: opacity 0.35s ease 0.2s, max-height 0.4s ease 0.15s; }
+    .stage[data-state="pulled"] .card-inside .pull-snippet { opacity: 1; max-height: 82px; }
+
+    .env-pocket { position: absolute; inset: 0; border-radius: 16px; overflow: hidden; z-index: 5; pointer-events: none; }
+    .env-pocket svg { width: 100%; height: 100%; display: block; }
+    .env-flap-wrap { position: absolute; top: 0; left: 0; width: 100%; height: 128px; z-index: 15; pointer-events: none; transition: z-index 0s linear 0.25s; }
+    .stage[data-state="opening"] .env-flap-wrap, .stage[data-state="peek"] .env-flap-wrap, .stage[data-state="pulled"] .env-flap-wrap, .stage[data-state="expanding"] .env-flap-wrap, .stage[data-state="reading"] .env-flap-wrap, .stage[data-state="collapsing"] .env-flap-wrap { z-index: 1; }
+    .env-flap { position: relative; width: 100%; height: 100%; transform-origin: top center; transform: rotateX(0deg); transition: transform 0.6s cubic-bezier(0.32, 0.96, 0.42, 1); will-change: transform; }
+    .stage[data-state="opening"] .env-flap, .stage[data-state="peek"] .env-flap, .stage[data-state="pulled"] .env-flap, .stage[data-state="expanding"] .env-flap, .stage[data-state="reading"] .env-flap, .stage[data-state="collapsing"] .env-flap { transform: rotateX(-180deg); }
+    .flap-face { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .flap-face.front { opacity: 1; transition: opacity 0s linear 0.28s; }
+    .flap-face.back { opacity: 0; transition: opacity 0s linear 0.28s; }
+    .stage[data-state="opening"] .flap-face.front, .stage[data-state="peek"] .flap-face.front, .stage[data-state="pulled"] .flap-face.front, .stage[data-state="expanding"] .flap-face.front, .stage[data-state="reading"] .flap-face.front, .stage[data-state="collapsing"] .flap-face.front { opacity: 0; }
+    .stage[data-state="opening"] .flap-face.back, .stage[data-state="peek"] .flap-face.back, .stage[data-state="pulled"] .flap-face.back, .stage[data-state="expanding"] .flap-face.back, .stage[data-state="reading"] .flap-face.back, .stage[data-state="collapsing"] .flap-face.back { opacity: 1; }
+    .env-flap svg { width: 100%; height: 100%; display: block; }
+    .flap-foil-text {
+      position: absolute; top: 22px; left: 0; right: 0; text-align: center;
+      font-family: "Cormorant Garamond", Georgia, serif; font-size: 13.5px; font-weight: 700;
+      letter-spacing: 0.18em; color: #fff3c4;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85), 0 0 10px rgba(230, 190, 108, 0.45); pointer-events: none;
+    }
+
+    .seal-wrap { position: absolute; left: 50%; top: 57.1%; width: 84px; height: 84px; transform: translate(-50%, -50%); z-index: 18; pointer-events: none; }
+    .seal-progress-ring { position: absolute; inset: -14px; width: 112px; height: 112px; transform: rotate(-90deg); pointer-events: none; opacity: 0; transition: opacity 0.18s ease; }
+    .seal-wrap.is-holding .seal-progress-ring { opacity: 1; }
+    .ring-track { fill: none; stroke: rgba(230, 190, 108, 0.22); stroke-width: 3; }
+    .ring-fill { fill: none; stroke: url(#goldRingGrad); stroke-width: 3.4; stroke-linecap: round; stroke-dasharray: 314.16; stroke-dashoffset: 314.16; filter: drop-shadow(0 0 6px rgba(230, 190, 108, 0.8)); }
+    .seal-hold-pct {
+      position: absolute; left: 50%; bottom: -24px; transform: translateX(-50%);
+      font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--gold-1);
+      background: rgba(7, 11, 20, 0.86); border: 1px solid rgba(230, 190, 108, 0.45);
+      padding: 2px 8px; border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity 0.16s ease;
+    }
+    .seal-wrap.is-holding .seal-hold-pct { opacity: 1; }
+    .seal-whole { width: 100%; height: 100%; display: block; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.58)); transition: opacity 0.12s ease, transform 0.12s ease; }
+    .seal-wrap.is-holding .seal-whole { animation: sealTremble 0.1s linear infinite; filter: drop-shadow(0 0 18px rgba(230, 190, 108, 0.78)); }
+    @keyframes sealTremble {
+      0% { transform: translate(0, 0) rotate(0deg) scale(0.98); }
+      25% { transform: translate(-1.5px, 1px) rotate(-1.5deg) scale(0.98); }
+      50% { transform: translate(1.5px, -1px) rotate(1.2deg) scale(0.97); }
+      75% { transform: translate(-1px, -1.2px) rotate(-1deg) scale(0.97); }
+      100% { transform: translate(1px, 1px) rotate(1.2deg) scale(0.98); }
+    }
+    .stage[data-state="cracking"] .seal-whole, .stage[data-state="cracked"] .seal-whole, .stage[data-state="opening"] .seal-whole, .stage[data-state="peek"] .seal-whole, .stage[data-state="pulled"] .seal-whole, .stage[data-state="expanding"] .seal-whole, .stage[data-state="reading"] .seal-whole, .stage[data-state="collapsing"] .seal-whole { opacity: 0; transform: scale(1.06); animation: none; }
+
+    .shard { position: absolute; inset: 0; opacity: 0; will-change: transform, opacity; filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.48)); }
+    .shard svg { width: 100%; height: 100%; display: block; }
+    .shard.s1 { clip-path: polygon(50% 50%, 0% 0%, 64% 0%); }
+    .shard.s2 { clip-path: polygon(50% 50%, 64% 0%, 100% 0%, 100% 60%); }
+    .shard.s3 { clip-path: polygon(50% 50%, 100% 60%, 100% 100%, 44% 100%); }
+    .shard.s4 { clip-path: polygon(50% 50%, 44% 100%, 0% 100%, 0% 50%); }
+    .shard.s5 { clip-path: polygon(50% 50%, 0% 50%, 0% 0%); }
+    .stage[data-state="cracking"] .shard.s1 { animation: shardFly1 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .stage[data-state="cracking"] .shard.s2 { animation: shardFly2 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .stage[data-state="cracking"] .shard.s3 { animation: shardFly3 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .stage[data-state="cracking"] .shard.s4 { animation: shardFly4 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .stage[data-state="cracking"] .shard.s5 { animation: shardFly5 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes shardFly1 { 0% { opacity: 1; transform: translate(0, 0) rotate(0deg); } 30% { opacity: 1; transform: translate(-20px, -24px) rotate(-18deg); } 100% { opacity: 0; transform: translate(-42px, 14px) rotate(-42deg); } }
+    @keyframes shardFly2 { 0% { opacity: 1; transform: translate(0, 0) rotate(0deg); } 30% { opacity: 1; transform: translate(26px, -18px) rotate(20deg); } 100% { opacity: 0; transform: translate(52px, 24px) rotate(48deg); } }
+    @keyframes shardFly3 { 0% { opacity: 1; transform: translate(0, 0) rotate(0deg); } 30% { opacity: 1; transform: translate(22px, 18px) rotate(14deg); } 100% { opacity: 0; transform: translate(44px, 76px) rotate(36deg); } }
+    @keyframes shardFly4 { 0% { opacity: 1; transform: translate(0, 0) rotate(0deg); } 30% { opacity: 1; transform: translate(-22px, 18px) rotate(-16deg); } 100% { opacity: 0; transform: translate(-44px, 74px) rotate(-44deg); } }
+    @keyframes shardFly5 { 0% { opacity: 1; transform: translate(0, 0) rotate(0deg); } 30% { opacity: 1; transform: translate(-28px, -6px) rotate(-12deg); } 100% { opacity: 0; transform: translate(-56px, 34px) rotate(-32deg); } }
+
+    .floating-layer { position: absolute; left: 0; right: 0; top: -12px; height: 0; z-index: 20; pointer-events: none; opacity: 0; transition: opacity 0.16s ease; }
+    .stage[data-state="peek"] .floating-layer { opacity: 1; transition: opacity 0.16s ease 0.08s; }
+    .f-heart { position: absolute; bottom: 0; opacity: 0; font-size: 20px; }
+    .f-balloon { position: absolute; bottom: 0; width: 28px; height: 35px; border-radius: 50% 50% 48% 48%; opacity: 0; box-shadow: inset -5px -6px 12px rgba(0,0,0,0.22), inset 6px 6px 12px rgba(255,255,255,0.45), 0 8px 18px rgba(0,0,0,0.32); }
+    .f-balloon::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: 28px; background: rgba(255, 232, 180, 0.55); transform: translateX(-50%); }
+    .f-balloon.gold { background: radial-gradient(circle at 32% 28%, #fff3c4, #e4bc69 52%, #a67827 100%); }
+    .f-balloon.ruby { background: radial-gradient(circle at 32% 28%, #ff9aa8, #c4233f 52%, #700d1f 100%); }
+    .f-balloon.pearl { background: radial-gradient(circle at 32% 28%, #ffffff, #e8e2da 58%, #b9b0a5 100%); }
+    .stage[data-state="peek"] .f-heart.h1 { left: 16%; animation: riseUp1 2.8s ease-out 0.08s forwards; }
+    .stage[data-state="peek"] .f-heart.h2 { left: 48%; animation: riseUp2 3.1s ease-out 0.18s forwards; }
+    .stage[data-state="peek"] .f-heart.h3 { left: 76%; animation: riseUp3 2.9s ease-out 0.24s forwards; }
+    .stage[data-state="peek"] .f-heart.h4 { left: 30%; animation: riseUp2 3.3s ease-out 0.32s forwards; }
+    .stage[data-state="peek"] .f-balloon.bl1 { left: 8%; animation: balloonFly1 3.8s ease-out 0.08s forwards; }
+    .stage[data-state="peek"] .f-balloon.bl2 { left: 26%; animation: balloonFly2 4.2s ease-out 0.18s forwards; }
+    .stage[data-state="peek"] .f-balloon.bl3 { left: 66%; animation: balloonFly3 4.0s ease-out 0.26s forwards; }
+    .stage[data-state="peek"] .f-balloon.bl4 { left: 84%; animation: balloonFly4 4.3s ease-out 0.36s forwards; }
+    @keyframes balloonFly1 { 0% { opacity: 0; transform: translateY(10px) scale(0.6); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-330px) translateX(-34px) rotate(-10deg) scale(1.05); } }
+    @keyframes balloonFly2 { 0% { opacity: 0; transform: translateY(10px) scale(0.6); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-370px) translateX(-12px) rotate(8deg) scale(1.08); } }
+    @keyframes balloonFly3 { 0% { opacity: 0; transform: translateY(10px) scale(0.6); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-350px) translateX(18px) rotate(-7deg) scale(1.05); } }
+    @keyframes balloonFly4 { 0% { opacity: 0; transform: translateY(10px) scale(0.6); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-385px) translateX(36px) rotate(11deg) scale(1.08); } }
+    @keyframes riseUp1 { 0% { opacity: 0; transform: translateY(0) translateX(0) scale(0.55); } 18% { opacity: 1; } 100% { opacity: 0; transform: translateY(-230px) translateX(-22px) rotate(-10deg) scale(1.12); } }
+    @keyframes riseUp2 { 0% { opacity: 0; transform: translateY(0) translateX(0) scale(0.55); } 18% { opacity: 1; } 100% { opacity: 0; transform: translateY(-265px) translateX(10px) rotate(8deg) scale(1.15); } }
+    @keyframes riseUp3 { 0% { opacity: 0; transform: translateY(0) translateX(0) scale(0.55); } 18% { opacity: 1; } 100% { opacity: 0; transform: translateY(-245px) translateX(26px) rotate(-8deg) scale(1.1); } }
+
+    .controls { margin-top: 52px; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; position: relative; z-index: 25; transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+    .stage[data-state="pulled"] .controls { transform: translateY(42px); }
+
+    .btn-primary {
+      position: relative; overflow: hidden; border: none; border-radius: 999px;
+      padding: 13px 24px; font-size: 14px; font-weight: 700; color: #241608;
+      background: linear-gradient(120deg, #b88a38 0%, #f5db93 34%, #fff1c2 50%, #e0b458 68%, #b0802e 100%);
+      background-size: 200% auto; animation: foilShimmer 4.5s ease-in-out infinite;
+      box-shadow: 0 10px 28px rgba(230, 190, 108, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+      cursor: pointer; user-select: none; touch-action: manipulation;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+    .btn-primary:disabled { opacity: 0.75; cursor: default; }
+
+    .btn-reset, .btn-ghost {
+      border-radius: 999px; padding: 11px 18px; font-size: 13px; font-weight: 600; color: var(--gold-1);
+      background: rgba(16, 23, 40, 0.82); backdrop-filter: blur(10px);
+      border: 1px solid rgba(230, 190, 108, 0.48); cursor: pointer; touch-action: manipulation;
+    }
+    .btn-wish {
+      border-radius: 999px; padding: 11px 18px; font-size: 13.5px; font-weight: 600; color: #241608;
+      background: linear-gradient(120deg, #e6be6c 0%, #fff3c4 50%, #d4a64a 100%);
+      border: none; box-shadow: 0 8px 22px rgba(230, 190, 108, 0.28); cursor: pointer; touch-action: manipulation;
+    }
+
+    .reading-overlay {
+      position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center;
+      padding: max(20px, env(safe-area-inset-top, 0px)) 14px max(28px, env(safe-area-inset-bottom, 0px));
+      background: radial-gradient(circle at 50% 44%, rgba(124, 24, 45, 0.42) 0%, rgba(230, 190, 108, 0.09) 34%, rgba(6, 9, 16, 0.96) 76%), rgba(5, 8, 16, 0.94);
+      backdrop-filter: blur(10px); opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity 0.25s ease, visibility 0.25s ease, background 0.6s ease; overflow-y: auto;
+    }
+    .reading-overlay.is-visible { opacity: 1; visibility: visible; pointer-events: auto; }
+    .reading-overlay.is-wishing {
+      background: radial-gradient(circle at 50% 42%, rgba(255, 224, 130, 0.34) 0%, rgba(124, 24, 45, 0.38) 38%, rgba(6, 9, 16, 0.96) 78%), rgba(5, 8, 16, 0.94);
+    }
+
+    .wish-toast {
+      position: fixed; top: max(64px, calc(env(safe-area-inset-top, 0px) + 54px)); left: 50%;
+      transform: translateX(-50%) translateY(-16px); z-index: 180; padding: 10px 20px; border-radius: 999px;
+      background: rgba(16, 23, 40, 0.94); border: 1px solid rgba(230, 190, 108, 0.65);
+      color: var(--gold-1); font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none;
+      max-width: 92vw; text-align: center; transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .wish-toast.is-shown { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .letter-dialog { position: relative; z-index: 1; width: 100%; max-width: 410px; margin: auto 0; display: flex; flex-direction: column; align-items: center; }
+    .full-card {
+      position: relative; width: 100%; background: linear-gradient(180deg, var(--paper-1) 0%, var(--paper-2) 100%);
+      color: var(--ink); border-radius: 22px; padding: 34px 20px 22px; text-align: left;
+      border: 1px solid rgba(186, 144, 70, 0.58); box-shadow: 0 28px 75px rgba(0, 0, 0, 0.72); overflow: hidden;
+      touch-action: pan-y;
+    }
+    .full-card::before { content: ""; position: absolute; inset: 10px; border-radius: 14px; border: 1px solid rgba(186, 144, 70, 0.48); pointer-events: none; z-index: 1; }
+    .close-x { position: absolute; top: 14px; right: 14px; z-index: 4; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(91, 18, 34, 0.24); background: rgba(255, 255, 255, 0.88); color: #5b1222; font-size: 20px; cursor: pointer; }
+    .carousel-body {
+      position: relative; z-index: 2; min-height: 220px; max-height: 56vh; overflow-y: auto; padding-right: 4px;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .carousel-body.is-switching {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    .full-card .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #8b5c18; margin-bottom: 8px; }
+    .full-card h2 { margin: 0 0 12px; font-family: "Cormorant Garamond", Georgia, serif; font-size: clamp(24px, 6.2vw, 28px); font-weight: 700; line-height: 1.1; color: #520f1e; }
+    .full-card p { margin: 0 0 10px; font-size: 14.5px; line-height: 1.56; color: #3f2821; }
+    .full-card .signature { position: relative; z-index: 2; margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(139, 92, 24, 0.45); font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 19px; font-weight: 700; color: #3a0914; text-align: right; }
+    .carousel-nav { position: relative; z-index: 2; margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .nav-arrow { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(139, 92, 24, 0.42); background: rgba(255, 255, 255, 0.72); color: #5b1222; font-size: 18px; cursor: pointer; }
+    .nav-arrow:disabled { opacity: 0.35; cursor: default; }
+    .pagination-dots { display: flex; align-items: center; gap: 8px; }
+    .p-dot { width: 8px; height: 8px; border-radius: 50%; border: none; padding: 0; background: rgba(139, 92, 24, 0.28); cursor: pointer; }
+    .p-dot.is-active { width: 22px; border-radius: 999px; background: #7c182d; }
+    .reading-actions { margin-top: 16px; width: 100%; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; }
+
+    .velvet-card {
+      width: 100%; border-radius: 24px; padding: 22px 18px;
+      background: linear-gradient(160deg, rgba(110, 22, 42, 0.42) 0%, rgba(16, 23, 40, 0.92) 55%, rgba(7, 11, 20, 0.96) 100%);
+      border: 1px solid rgba(230, 190, 108, 0.36);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 243, 196, 0.16);
+      backdrop-filter: blur(12px);
+    }
+
+    .gallery-polaroid {
+      width: 100%; max-width: 310px; margin: 14px auto 16px; padding: 12px 12px 16px;
+      background: linear-gradient(180deg, #fffdf9 0%, #f3e4cd 100%); color: var(--ink);
+      border-radius: 14px; box-shadow: 0 16px 38px rgba(0, 0, 0, 0.48); overflow: hidden;
+      transform: rotate(-1.2deg);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+      touch-action: pan-y;
+    }
+    .gallery-polaroid.is-tilt-right { transform: rotate(1.2deg); }
+    .gallery-img-wrap { position: relative; width: 100%; aspect-ratio: 4 / 4.1; border-radius: 10px; overflow: hidden; background: #2a1420; }
+    .gallery-polaroid img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 0.28s ease; }
+    .gallery-polaroid img.is-fading { opacity: 0.22; }
+    .gallery-caption { margin-top: 10px; font-family: "Cormorant Garamond", Georgia, serif; font-size: 20px; font-weight: 700; color: #520f1e; line-height: 1.15; }
+    .gallery-meta { margin-top: 4px; font-size: 11.5px; color: #7c5c4b; display: flex; flex-direction: column; gap: 2px; }
+    .gallery-note { font-style: italic; color: #5a3c2f; margin-top: 2px; }
+
+    .intro-input-group { width: 100%; margin: 20px 0 16px; display: flex; flex-direction: column; gap: 10px; text-align: left; }
+    .intro-label { font-size: 13px; font-weight: 600; color: var(--gold-1); text-align: center; }
+    .intro-date-input {
+      width: 100%; padding: 14px 18px; border-radius: 999px; border: 1px solid rgba(230, 190, 108, 0.48);
+      background: rgba(7, 11, 20, 0.72); color: var(--gold-1); font-family: inherit; font-size: 15px; text-align: center; outline: none;
+    }
+
+    .game-stats {
+      display: flex; justify-content: space-around; font-size: 12.5px; color: var(--gold-1);
+      margin: 12px 0 8px; padding: 8px 10px; border-radius: 14px;
+      background: rgba(230, 190, 108, 0.1); border: 1px solid rgba(230, 190, 108, 0.25);
+    }
+    .game-progress-bar { width: 100%; height: 6px; border-radius: 999px; background: rgba(230, 190, 108, 0.15); overflow: hidden; margin-bottom: 10px; }
+    .game-progress-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #b08332, #fff3c4, #e6be6c); transition: width 0.1s linear; }
+    .game-arena {
+      position: relative; width: 100%; height: 250px; border-radius: 18px;
+      background: radial-gradient(circle at 50% 45%, rgba(165, 38, 62, 0.22), rgba(7, 11, 20, 0.92));
+      border: 1px dashed rgba(230, 190, 108, 0.45); overflow: hidden; margin-bottom: 14px;
+    }
+    .game-target { position: absolute; border: none; background: transparent; font-size: 38px; line-height: 1; padding: 4px; cursor: pointer; touch-action: manipulation; animation: popIn 0.18s ease; }
+    @keyframes popIn { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .score-popup { position: absolute; font-size: 18px; font-weight: 800; color: var(--gold-1); pointer-events: none; animation: floatScore 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes floatScore { 0% { opacity: 1; transform: translateY(0) scale(0.8); } 100% { opacity: 0; transform: translateY(-42px) scale(1.25); } }
+    .game-result { margin-bottom: 12px; font-size: 14px; font-weight: 700; color: var(--gold-1); }
+
+    .scratch-wrap { position: relative; width: 100%; max-width: 340px; height: 240px; margin: 14px auto 12px; border-radius: 18px; overflow: hidden; border: 1px solid rgba(230, 190, 108, 0.55); touch-action: none; user-select: none; }
+    .scratch-reveal { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px 18px; background: linear-gradient(135deg, #3d0914 0%, #101728 60%, #2a1820 100%); text-align: center; }
+    #scratchCanvas { position: relative; z-index: 2; width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none; }
+
+    /* Оновлені стилі для #screen-5 (ASCII-серце та генератор фото) */
+    #screen-5 { max-width: 550px; }
+    #screen-5 .velvet-card { padding: 16px 14px; width: 100%; max-width: 550px; margin: 0 auto; }
+    .ascii-frame {
+      position: relative;
+      border-radius: 18px;
+      background: #05070e;
+      border: 1px solid rgba(230, 190, 108, 0.34);
+      padding: 14px 10px;
+      margin: 12px 0 8px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      align-items: center;
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.8), 0 0 24px rgba(230, 190, 108, 0.12);
+      transition: background 0.3s ease;
+      min-height: 220px;
+    }
+    #asciiArt {
+      margin: 0 auto;
+      text-align: left;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-variant-ligatures: none;
+      letter-spacing: 0px;
+      line-height: 0.92;
+      white-space: pre;
+      font-size: clamp(4.2px, 1.32vw, 7.2px);
+      color: #ffdca2;
+      text-shadow: 0 0 8px rgba(255, 194, 107, 0.45);
+      user-select: none;
+      transition: color 0.3s ease, text-shadow 0.3s ease;
+    }
+    #asciiPhotoCanvas {
+      display: none;
+      margin: 0 auto;
+      max-width: 100%;
+      max-height: 46vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #05070e;
+    }
+    .ascii-status {
+      font-size: 11.5px;
+      color: rgba(255, 243, 196, 0.78);
+      margin: 4px 0 10px;
+      min-height: 16px;
+      line-height: 1.35;
+    }
+    .ascii-status.is-error { color: #ffb3bf; }
+
+    .note-box {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255, 250, 240, 0.72);
+      border: 1px dashed rgba(139, 92, 24, 0.45);
+      color: #3f2821;
+    }
+    .note-box label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #8b5c18;
+      margin-bottom: 6px;
+    }
+    .note-box textarea {
+      width: 100%;
+      min-height: 64px;
+      resize: vertical;
+      border: 1px solid rgba(139, 92, 24, 0.35);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 13px;
+      color: #34211c;
+      background: rgba(255, 255, 255, 0.85);
+      outline: none;
+    }
+    .note-status {
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: #7c5c4b;
+      text-align: right;
+    }
+
+    .btn-row { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="errBar" role="alert"></div>
+  <audio id="bgMusic" loop preload="none"></audio>
+
+  <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+    <defs>
+      <linearGradient id="goldRingGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#fff3c4" />
+        <stop offset="50%" stop-color="#e6be6c" />
+        <stop offset="100%" stop-color="#b08332" />
+      </linearGradient>
+      <linearGradient id="pocketLeftGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#6b1427" />
+        <stop offset="100%" stop-color="#420a17" />
+      </linearGradient>
+      <linearGradient id="pocketRightGrad" x1="1" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#5d1021" />
+        <stop offset="100%" stop-color="#380813" />
+      </linearGradient>
+      <linearGradient id="pocketBottomGrad" x1="0" y1="1" x2="0" y2="0">
+        <stop offset="0%" stop-color="#7c182d" />
+        <stop offset="55%" stop-color="#5e1022" />
+        <stop offset="100%" stop-color="#470c19" />
+      </linearGradient>
+      <linearGradient id="flapFrontGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#8d1d35" />
+        <stop offset="60%" stop-color="#6e1427" />
+        <stop offset="100%" stop-color="#520e1c" />
+      </linearGradient>
+      <radialGradient id="silverWax" cx="34%" cy="28%" r="74%">
+        <stop offset="0%" stop-color="#ffffff" />
+        <stop offset="22%" stop-color="#edf1f7" />
+        <stop offset="52%" stop-color="#cfd6e2" />
+        <stop offset="80%" stop-color="#96a0b0" />
+        <stop offset="100%" stop-color="#586170" />
+      </radialGradient>
+      <radialGradient id="innerWell" cx="62%" cy="68%" r="70%">
+        <stop offset="0%" stop-color="#eef2f8" />
+        <stop offset="55%" stop-color="#c6cdd9" />
+        <stop offset="100%" stop-color="#7c8594" />
+      </radialGradient>
+      <linearGradient id="sealRim" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+        <stop offset="45%" stop-color="#b4bcc9" stop-opacity="0.35" />
+        <stop offset="100%" stop-color="#48505e" stop-opacity="0.85" />
+      </linearGradient>
+      <symbol id="silverSealArt" viewBox="0 0 120 120">
+        <path d="M60 12 C72 10, 82 15, 89 23 C97 30, 105 38, 104 51 C107 62, 101 74, 94 82 C88 92, 77 101, 65 103 C54 108, 41 103, 31 96 C22 89, 14 80, 14 68 C11 56, 15 43, 22 33 C28 23, 38 15, 50 13 C54 12, 57 12, 60 12 Z" fill="url(#silverWax)" />
+        <circle cx="60" cy="59" r="39" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1" stroke-dasharray="3 3" />
+        <circle cx="60" cy="59" r="35" fill="url(#innerWell)" stroke="url(#sealRim)" stroke-width="2.2" />
+        <circle cx="60" cy="59" r="31" fill="none" stroke="rgba(125,135,150,0.45)" stroke-width="0.9" />
+        <text x="58" y="72" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-style="italic" font-weight="700" font-size="44" fill="#f2f6fb" stroke="#7d8796" stroke-width="0.6">P</text>
+      </symbol>
+    </defs>
+  </svg>
+
+  <canvas id="celebrationCanvas" aria-hidden="true"></canvas>
+  <div class="ambient-particles" aria-hidden="true">
+    <span class="bokeh b1"></span><span class="bokeh b2"></span><span class="bokeh b3"></span>
+    <span class="bokeh b4"></span><span class="bokeh b5"></span><span class="bokeh b6"></span><span class="bokeh b7"></span>
+  </div>
+
+  <header class="top-bar">
+    <div class="progress-track" aria-hidden="true"><div id="progressFill" class="progress-fill" style="width:16.66%;"></div></div>
+    <span id="progressLabel" class="progress-label" role="button" tabindex="0" aria-label="Поточний крок">1/6</span>
+    <button id="musicBtn" type="button" aria-label="Увімкнути або вимкнути музику">🔇</button>
+  </header>
+
+  <div id="wishToast" class="wish-toast" role="status" aria-live="polite"></div>
+
+  <section id="screen-0" class="app-screen is-active" aria-label="Привітання">
+    <div class="velvet-card">
+      <div class="pill">✦ Для Поліни ✦</div>
+      <h1 class="gold-foil-title">Вітаю з Днем народження!</h1>
+      <p class="hint" style="margin-top:12px;">
+        Пам’ятаєш, коли ми познайомились? ✨<br />
+        Введи дату, коли ми познайомились — і відкривай свій сюрприз.
+      </p>
+      <form id="introDateForm" class="intro-input-group" autocomplete="off">
+        <label for="meetDateInput" class="intro-label">Коли ми познайомились?</label>
+        <input id="meetDateInput" type="text" class="intro-date-input" placeholder="Коли ми познайомились" enterkeyhint="go" />
+        <button id="introContinueBtn" type="submit" class="btn-primary" style="width:100%;margin-top:6px;">Продовжити →</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="screen-1" class="app-screen" aria-label="Конверт">
+    <main id="stage" class="stage" data-state="closed">
+      <div id="headerGroup" class="header-group">
+        <div class="pill">✦ Особливий лист ✦</div>
+        <h1 class="gold-foil-title">Поліно, це тобі</h1>
+        <p class="hint">Затисни пломбу, кнопку або Space/Enter, щоб відкрити лист</p>
+      </div>
+      <div id="envelopeScene" class="envelope-scene" role="button" tabindex="0" aria-label="Конверт з листом">
+        <div class="envelope-shadow"></div>
+        <div id="envelopeTilt" class="envelope-tilt">
+          <div class="envelope">
+            <div class="env-back"></div>
+            <div class="card-mask" aria-hidden="true">
+              <div class="card-inside">
+                <div class="deco-line"></div>
+                <span class="mini-tag">З Днем народження</span>
+                <h3>Поліно, з Днем народження!</h3>
+                <p class="pull-snippet">Натисни «Розгорнути лист», щоб відкрити на весь екран</p>
+              </div>
+            </div>
+            <div class="env-pocket">
+              <svg viewBox="0 0 340 224" preserveAspectRatio="none" fill="none">
+                <path d="M0 0 L170 116 L0 224 Z" fill="url(#pocketLeftGrad)" />
+                <path d="M340 0 L170 116 L340 224 Z" fill="url(#pocketRightGrad)" />
+                <path d="M0 224 L170 106 L340 224 Z" fill="url(#pocketBottomGrad)" />
+                <path d="M0 224 L170 106 L340 224" stroke="rgba(255, 243, 196, 0.28)" stroke-width="1" />
+                <path d="M12 214 L170 116 L328 214" stroke="#e6be6c" stroke-width="1.2" stroke-dasharray="5 5" stroke-opacity="0.7" />
+              </svg>
+            </div>
+            <div class="env-sheen" aria-hidden="true"></div>
+            <div class="env-flap-wrap">
+              <div class="env-flap">
+                <div class="flap-face front">
+                  <svg viewBox="0 0 340 128" preserveAspectRatio="none" fill="none">
+                    <path d="M0 12 Q0 0 12 0 L328 0 Q340 0 340 12 L170 128 Z" fill="url(#flapFrontGrad)" />
+                    <path d="M0 12 Q0 0 12 0 L328 0 Q340 0 340 12 L170 128 Z" stroke="rgba(255, 243, 196, 0.28)" stroke-width="1" />
+                    <path d="M14 10 L170 116 L326 10" stroke="#e6be6c" stroke-width="1.2" stroke-dasharray="5 5" stroke-opacity="0.75" />
+                  </svg>
+                  <div class="flap-foil-text">З ДНЕМ НАРОДЖЕННЯ</div>
+                </div>
+                <div class="flap-face back">
+                  <svg viewBox="0 0 340 128" preserveAspectRatio="none" fill="none"><path d="M0 0 L340 0 L170 128 Z" fill="#4f0d1c" /></svg>
+                </div>
+              </div>
+            </div>
+            <div id="sealWrap" class="seal-wrap" aria-hidden="true">
+              <svg class="seal-progress-ring" viewBox="0 0 112 112">
+                <circle class="ring-track" cx="56" cy="56" r="50" />
+                <circle id="ringFill" class="ring-fill" cx="56" cy="56" r="50" />
+              </svg>
+              <svg class="seal-whole" viewBox="0 0 120 120" fill="none"><use href="#silverSealArt" /></svg>
+              <span id="sealHoldPct" class="seal-hold-pct">0%</span>
+              <div class="shard s1"><svg viewBox="0 0 120 120"><use href="#silverSealArt" /></svg></div>
+              <div class="shard s2"><svg viewBox="0 0 120 120"><use href="#silverSealArt" /></svg></div>
+              <div class="shard s3"><svg viewBox="0 0 120 120"><use href="#silverSealArt" /></svg></div>
+              <div class="shard s4"><svg viewBox="0 0 120 120"><use href="#silverSealArt" /></svg></div>
+              <div class="shard s5"><svg viewBox="0 0 120 120"><use href="#silverSealArt" /></svg></div>
+            </div>
+            <div class="floating-layer" aria-hidden="true">
+              <span class="f-heart h1">💛</span><span class="f-heart h2">❤️</span><span class="f-heart h3">✨</span><span class="f-heart h4">💖</span>
+              <div class="f-balloon gold bl1"></div><div class="f-balloon ruby bl2"></div><div class="f-balloon pearl bl3"></div><div class="f-balloon gold bl4"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <button id="mainBtn" type="button" class="btn-primary">Затисни, щоб зламати пломбу</button>
+        <button id="resetBtn" type="button" class="btn-reset hidden">Скинути</button>
+      </div>
+    </main>
+  </section>
+
+  <section id="screen-2" class="app-screen" aria-label="Спогади">
+    <div class="velvet-card">
+      <div class="pill">📸 Галерея спогадів</div>
+      <h2 class="gold-foil-title">Наші моменти</h2>
+      <div id="galleryCard" class="gallery-polaroid">
+        <div class="gallery-img-wrap"><img id="polaroidImg" alt="Фото Поліни" /></div>
+        <div id="polaroidCaption" class="gallery-caption"></div>
+        <div id="polaroidMeta" class="gallery-meta"></div>
+      </div>
+      <div class="btn-row">
+        <button id="prevPhoto" type="button" class="btn-ghost" aria-label="Попереднє фото">← Назад</button>
+        <button id="nextPhoto" type="button" class="btn-ghost" aria-label="Наступне фото">Далі →</button>
+        <label for="galleryUploadInput" class="btn-ghost" style="cursor:pointer;">➕ Додати фото</label>
+        <input id="galleryUploadInput" type="file" accept="image/*" class="hidden" />
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-3" class="app-screen" aria-label="Міні-гра">
+    <div class="velvet-card">
+      <div class="pill">💖 12 секунд</div>
+      <h2 class="gold-foil-title">Злови сердечка та зірки!</h2>
+      <div class="game-stats">
+        <span>Рахунок: <strong id="gameScore">0</strong></span>
+        <span>Комбо: <strong id="gameCombo">x1</strong></span>
+        <span>Рекорд: <strong id="gameBest">0</strong></span>
+        <span>Час: <strong id="gameTime">12.0с</strong></span>
+      </div>
+      <div class="game-progress-bar"><div id="gameProgressFill" class="game-progress-fill"></div></div>
+      <div id="gameArena" class="game-arena"></div>
+      <div id="gameResult" class="game-result hidden"></div>
+      <div class="btn-row"><button id="restartGameBtn" type="button" class="btn-primary">↻ Почати гру</button></div>
+    </div>
+  </section>
+
+  <section id="screen-4" class="app-screen" aria-label="Сюрприз">
+    <div class="velvet-card">
+      <div class="pill">🎟️ Скретч-картка</div>
+      <h2 class="gold-foil-title">Зітри золотий шар</h2>
+      <div class="scratch-wrap">
+        <div class="scratch-reveal">
+          <div style="font-size:28px;margin-bottom:6px;">🎁</div>
+          <div style="font-family:'Cormorant Garamond',Georgia,serif;font-size:20px;font-weight:700;color:var(--gold-1);margin-bottom:6px;">Безцінний подарунок</div>
+          <div id="scratchText" style="font-size:13.5px;font-weight:500;color:rgba(255,243,196,0.92);line-height:1.45;"></div>
+        </div>
+        <canvas id="scratchCanvas" aria-label="Золоте покриття скретч-картки"></canvas>
+      </div>
+      <div id="scratchPct" class="hint" style="margin-top:8px;">Стерто: 0%</div>
+      <div class="btn-row">
+        <button id="revealScratchBtn" type="button" class="btn-ghost">Відкрити одразу</button>
+        <button id="resetScratchBtn" type="button" class="btn-ghost">Скинути картку</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Оновлений блок #screen-5 з індикатором статусу, вибором режиму (кольоровий/текст) та безпечним автозавантаженням -->
+  <section id="screen-5" class="app-screen" aria-label="ASCII-серце">
+    <div class="velvet-card">
+      <div class="pill">✦ Фінал</div>
+      <h2 class="gold-foil-title">З Днем народження, Поліно!</h2>
+      <p class="hint">Нехай кожен день сяє теплом і натхненням (торкнися фону для іскор ✨)</p>
+      <div id="asciiFrame" class="ascii-frame">
+        <pre id="asciiArt" aria-label="Анімоване ASCII серце для Поліни"></pre>
+        <canvas id="asciiPhotoCanvas" aria-label="Спільне фото у вигляді ASCII-символів"></canvas>
+      </div>
+      <div id="asciiStatus" class="ascii-status" role="status" aria-live="polite"></div>
+      <div class="btn-row">
+        <button id="toggleAsciiModeBtn" type="button" class="btn-primary hidden">📷 Показати фото</button>
+        <button id="toggleAsciiRenderBtn" type="button" class="btn-ghost hidden">Aa Текст / Колір</button>
+        <label for="asciiPhotoInput" class="btn-ghost" style="cursor:pointer;">🖼️ Фото в ASCII</label>
+        <input id="asciiPhotoInput" type="file" accept="image/*" class="hidden" />
+        <button id="saveAsciiPngBtn" type="button" class="btn-ghost hidden">💾 Зберегти PNG</button>
+      </div>
+      <div class="btn-row">
+        <button id="toggleAsciiBtn" type="button" class="btn-ghost"><span id="toggleIcon">⏸</span> <span id="toggleText">Пауза</span></button>
+        <button id="themeBtn" type="button" class="btn-ghost">🎨 <span id="themeText">Золото</span></button>
+        <button id="burstBtn" type="button" class="btn-wish">Салют 🎉</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="hubNavWrap" class="hub-nav-wrap">
+    <nav id="hubNav" class="hub-nav" aria-label="Розділи листівки">
+      <button type="button" class="hub-tab is-active" data-goto="0">Початок</button>
+      <button type="button" class="hub-tab" data-goto="1">Конверт</button>
+      <button type="button" class="hub-tab" data-goto="2">Спогади</button>
+      <button type="button" class="hub-tab" data-goto="3">Міні-гра</button>
+      <button type="button" class="hub-tab" data-goto="4">Сюрприз</button>
+      <button type="button" class="hub-tab" data-goto="5">ASCII-серце</button>
+    </nav>
+  </div>
+
+  <div id="readingOverlay" class="reading-overlay" role="dialog" aria-modal="true" aria-label="Лист для Поліни">
+    <div class="letter-dialog">
+      <div id="fullCard" class="full-card">
+        <button id="closeCardBtn" type="button" class="close-x" aria-label="Закрити лист">×</button>
+        <div id="carouselBody" class="carousel-body"></div>
+        <div class="note-box">
+          <label for="polinaNoteInput">Твоя записка до цього дня</label>
+          <textarea id="polinaNoteInput" placeholder="Напиши думку, бажання або спогад, який хочеться зберегти..."></textarea>
+          <div id="polinaNoteStatus" class="note-status">Зберігається автоматично</div>
+        </div>
+        <div class="signature">З теплом та найкращими побажаннями ✦</div>
+        <div class="carousel-nav">
+          <button id="prevPageBtn" type="button" class="nav-arrow" aria-label="Попередня сторінка">‹</button>
+          <div id="paginationDots" class="pagination-dots"></div>
+          <button id="nextPageBtn" type="button" class="nav-arrow" aria-label="Наступна сторінка">›</button>
+        </div>
+      </div>
+      <div class="reading-actions">
+        <button id="wishBtn" type="button" class="btn-wish">Загадати бажання ✨</button>
+        <button id="backToEnvBtn" type="button" class="btn-reset">Повернутися до конверта</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const CONFIG = {
+        musicUrl: "music.mp3",
+        asciiPhotoUrl: "together.jpg",
+        gallery: [
+          { src: "photo1.jpg", title: "Наша прогулянка", date: "Зимовий день", location: "На снігу", note: "Свіже повітря, сміх і ті самі спогади ❄️" },
+          { src: "photo2.jpg", title: "Тепла прогулянка", date: "Вечір разом", location: "За столиком", note: "Розмови, які гріють краще за будь-який плед 💛" },
+          { src: "photo3.jpg", title: "Ще один вечір", date: "Разом", location: "Улюблена компанія", note: "Моменти, до яких хочеться повертатися ✨" },
+          { src: "photo4.jpg", title: "Це ти в мене на ДР", date: "Святковий день", location: "Поруч", note: "Дякую, що розділила цей день зі мною 🎂" },
+          { src: "photo5.jpg", title: "Це ти в мене на ДР ✦", date: "Найкращий спогад", location: "Мій день народження", note: "Твоя присутність — найкращий подарунок 🎉" }
+        ],
+        scratchText: "Обернись — твій головний подарунок уже тут! Його не купиш за гроші й не запакуєш у коробку: це людина, яка щиро цінує тебе, завжди вислухає, підтримає у будь-який момент і готова сміятися з тобою до сліз. Нехай цей день буде теплим, а я просто буду поруч ✦"
+      };
+
+      const LETTER_CONFIG = {
+        pages: [
+          {
+            eyebrow: "З Днем народження",
+            title: "Поліно, з Днем народження!",
+            paragraphs: [
+              "Вітаю тебе з твоїм днем! Нехай цей новий рік життя принесе тобі море щасливих моментів, легких перемог, щирих усмішок і теплих вечорів, які хочеться пам’ятати назавжди.",
+              "Бажаю, щоб поруч завжди були люди, з якими по-справжньому затишно, а кожна твоя мрія впевнено ставала реальністю. Нехай кожен день знаходить привід для радості, а очі завжди світяться від щастя!"
+            ]
+          },
+          {
+            eyebrow: "Наші спогади",
+            title: "Часи, які ми провели разом",
+            paragraphs: [
+              "Пам’ятаєш, як ми познайомились і з чого все починалося? Дивно і водночас так приємно усвідомлювати, скільки всього ми вже пройшли та як добре знаємо одне одного.",
+              "Наші прогулянки, розмови до ночі, як ти була у мене на дні народження, а я у тебе — у нас стільки класних і теплих спогадів, які завжди викликають усмішку. Дякую тобі за кожну таку мить!"
+            ]
+          },
+          {
+            eyebrow: "Найважливіше",
+            title: "Я надіюсь, наша дружба буде вічна",
+            paragraphs: [
+              "Ми з тобою пройшли через багато чого — і через вогонь, і через воду, і в радості, і в складні моменти. Я дуже сильно ціную все, що між нами є.",
+              "Ти для мене справді дуже цінна та дорога людина, і я не готовий втратити тебе у своєму житті. Бережи себе і знай: я завжди поруч. Натисни «Загадати бажання ✨» нижче й відпусти свою найсвітлішу мрію в небо."
+            ]
+          }
+        ]
+      };
+
+      function byId(id) { return document.getElementById(id); }
+      function escapeXml(str) { return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+      function triggerHaptic(p) { try { if (navigator && navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+      function isBlobPreviewContext() {
+        return window.location.protocol === "blob:" || window.location.hostname.indexOf("usercontent.goog") !== -1;
+      }
+
+      const errBar = byId("errBar");
+      window.addEventListener("error", function (e) {
+        if (!errBar) return;
+        const msg = e.message || "";
+        if (isBlobPreviewContext() && /ERR_FILE_NOT_FOUND|blob:/i.test(msg)) return;
+        errBar.style.display = "block";
+        errBar.textContent = "JS помилка: " + (msg || "невідома");
+      });
+      window.addEventListener("unhandledrejection", function (e) {
+        if (isBlobPreviewContext()) { e.preventDefault(); }
+      });
+
+      const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const wishToast = byId("wishToast");
+      let toastTimer = null;
+      function showToast(msg, duration) {
+        if (!wishToast) return;
+        wishToast.textContent = msg;
+        wishToast.classList.add("is-shown");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { wishToast.classList.remove("is-shown"); }, duration || 2400);
+      }
+
+      let audioCtx = null, synthInterval = null, userInteracted = false;
+      let audioMode = "off";
+      let mp3Failed = false;
+      function ensureAudioCtx() {
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          userInteracted = true;
+        } catch (e) {}
+      }
+      function playChime(freq, duration) {
+        if (!userInteracted || !audioCtx) return;
+        try {
+          const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+          osc.type = "sine"; osc.frequency.setValueAtTime(freq || 880, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + (duration || 0.7));
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(); osc.stop(audioCtx.currentTime + (duration || 0.75));
+        } catch (e) {}
+      }
+      function startAmbientSynth() {
+        ensureAudioCtx(); stopAmbientSynth();
+        const notes = [261.63, 329.63, 392.00, 493.88, 523.25, 392.00, 329.63];
+        let step = 0;
+        synthInterval = setInterval(function () {
+          if (document.hidden || audioMode !== "synth") return;
+          playChime(notes[step++ % notes.length], 1.3);
+        }, 900);
+      }
+      function stopAmbientSynth() { clearInterval(synthInterval); synthInterval = null; }
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+          stopAmbientSynth();
+        } else if (audioMode === "synth") {
+          startAmbientSynth();
+        }
+      });
+      window.addEventListener("pagehide", stopAmbientSynth);
+
+      const canvas = byId("celebrationCanvas"), ctx = canvas.getContext("2d");
+      let particles = [], lanterns = [], fxRafId = null;
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = window.innerWidth * dpr; canvas.height = window.innerHeight * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resizeCanvas();
+
+      function spawnConfettiBurst(count, originX, originY) {
+        if (prefersReducedMotion) return;
+        const colors = ["#fff3c4", "#e6be6c", "#f0e7da", "#9e1c36", "#d4a64a", "#ff9ebc"];
+        const ox = typeof originX === "number" ? originX : window.innerWidth / 2;
+        const oy = typeof originY === "number" ? originY : window.innerHeight * 0.44;
+        const total = count || 42;
+        for (let i = 0; i < total; i++) {
+          const angle = (Math.PI * 2 * i) / total + (Math.random() - 0.5) * 0.3;
+          const speed = 2.6 + Math.random() * 5.6;
+          particles.push({ x: ox, y: oy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 2.6, size: 4 + Math.random() * 5, color: colors[i % colors.length], rot: Math.random() * Math.PI * 2, vRot: (Math.random() - 0.5) * 0.22, alpha: 1, shape: i % 3 === 0 ? "circle" : "rect" });
+        }
+        if (!fxRafId) fxRafId = requestAnimationFrame(stepFx);
+      }
+
+      function spawnWishLanterns() {
+        if (prefersReducedMotion) return;
+        const w = window.innerWidth, h = window.innerHeight;
+        for (let i = 0; i < 14; i++) {
+          lanterns.push({ x: w * 0.1 + Math.random() * (w * 0.8), y: h + 20 + Math.random() * 140, vx: (Math.random() - 0.5) * 0.45, vy: -(1.1 + Math.random() * 1.4), r: 5 + Math.random() * 7, alpha: 0, phase: Math.random() * Math.PI * 2 });
+        }
+        if (!fxRafId) fxRafId = requestAnimationFrame(stepFx);
+      }
+
+      function stepFx() {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.vy += 0.11; p.vx *= 0.985; p.x += p.vx; p.y += p.vy; p.rot += p.vRot; p.alpha -= 0.011;
+          if (p.alpha <= 0) { particles.splice(i, 1); continue; }
+          ctx.save(); ctx.globalAlpha = Math.max(0, p.alpha); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.color;
+          if (p.shape === "circle") { ctx.beginPath(); ctx.arc(0, 0, p.size * 0.5, 0, Math.PI * 2); ctx.fill(); }
+          else { ctx.fillRect(-p.size * 0.5, -p.size * 0.3, p.size, p.size * 0.6); }
+          ctx.restore();
+        }
+        for (let i = lanterns.length - 1; i >= 0; i--) {
+          const l = lanterns[i];
+          l.phase += 0.03; l.x += l.vx + Math.sin(l.phase) * 0.4; l.y += l.vy;
+          if (l.y > window.innerHeight * 0.3) l.alpha = Math.min(0.92, l.alpha + 0.025); else l.alpha -= 0.014;
+          if (l.alpha <= 0 || l.y < -40) { lanterns.splice(i, 1); continue; }
+          ctx.save(); ctx.globalAlpha = Math.max(0, l.alpha);
+          const grad = ctx.createRadialGradient(l.x, l.y, 1, l.x, l.y, l.r * 3.2);
+          grad.addColorStop(0, "rgba(255, 245, 204, 1)"); grad.addColorStop(0.4, "rgba(230, 190, 108, 0.55)"); grad.addColorStop(1, "rgba(230, 190, 108, 0)");
+          ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(l.x, l.y, l.r * 3.2, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        }
+        if (particles.length > 0 || lanterns.length > 0) fxRafId = requestAnimationFrame(stepFx); else fxRafId = null;
+      }
+
+      let currentScreen = 0, gameClock = null, gameSpawner = null, asciiTimer = null, asciiPaused = false, showingUploadedPhoto = false;
+      const TOTAL_SCREENS = 6;
+      const progressFill = byId("progressFill"), progressLabel = byId("progressLabel");
+
+      function stopBackgroundTimers() {
+        clearInterval(gameClock); clearInterval(gameSpawner); clearInterval(asciiTimer);
+        gameClock = gameSpawner = asciiTimer = null;
+      }
+
+      function goToScreen(n) {
+        const target = Math.min(5, Math.max(0, Number(n)));
+        if (Number.isNaN(target)) return;
+        stopBackgroundTimers();
+        if (typeof activeTimer !== "undefined" && activeTimer) { clearTimeout(activeTimer); activeTimer = null; }
+        if (typeof isTransitioning !== "undefined") isTransitioning = false;
+        if (typeof cancelHold === "function") cancelHold();
+        if (readingOverlay && readingOverlay.classList.contains("is-visible")) {
+          readingOverlay.classList.remove("is-visible");
+          readingOverlay.classList.remove("is-wishing");
+        }
+        currentScreen = target;
+        document.querySelectorAll(".app-screen").forEach(function (el, idx) { el.classList.toggle("is-active", idx === target); });
+        document.querySelectorAll(".hub-tab").forEach(function (btn) {
+          const active = Number(btn.getAttribute("data-goto")) === target;
+          btn.classList.toggle("is-active", active);
+          if (active && typeof btn.scrollIntoView === "function") {
+            btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+          }
+        });
+        if (progressFill) progressFill.style.width = ((target + 1) / TOTAL_SCREENS) * 100 + "%";
+        if (progressLabel) progressLabel.textContent = (target + 1) + "/" + TOTAL_SCREENS;
+        window.scrollTo(0, 0);
+        if (target === 2) renderPolaroid();
+        if (target === 3) startMiniGame();
+        if (target === 4) initScratch();
+        if (target === 5) {
+          if (showingUploadedPhoto && lastAsciiData) {
+            applyAsciiPortraitView();
+          } else {
+            startAscii();
+          }
+        }
+      }
+
+      byId("progressLabel").addEventListener("click", function () {
+        ensureAudioCtx();
+        goToScreen((currentScreen + 1) % TOTAL_SCREENS);
+      });
+      byId("progressLabel").addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          ensureAudioCtx();
+          goToScreen((currentScreen + 1) % TOTAL_SCREENS);
+        }
+      });
+
+      byId("introDateForm").addEventListener("submit", function (e) {
+        e.preventDefault(); ensureAudioCtx();
+        const val = byId("meetDateInput").value.trim();
+        triggerHaptic(18); spawnConfettiBurst(32); playChime(659.25, 0.6);
+        showToast(val ? "Точно! " + val + " — особлива дата ✨" : "Головне, що цей день став особливим ✨", 2600);
+        goToScreen(1);
+      });
+
+      document.querySelectorAll("[data-goto]").forEach(function (btn) {
+        btn.addEventListener("click", function () { ensureAudioCtx(); goToScreen(btn.getAttribute("data-goto")); });
+      });
+
+      const musicBtn = byId("musicBtn"), bgMusic = byId("bgMusic");
+      bgMusic.addEventListener("error", function () {
+        mp3Failed = true;
+        if (audioMode === "mp3") {
+          audioMode = "synth"; startAmbientSynth(); musicBtn.textContent = "🎶"; musicBtn.classList.add("is-playing");
+          showToast("Файл music.mp3 не знайдено — грає м’яка мелодія ✨");
+        }
+      });
+      musicBtn.addEventListener("click", function () {
+        ensureAudioCtx();
+        if (audioMode === "off") {
+          if (isBlobPreviewContext() || mp3Failed) {
+            audioMode = "synth"; startAmbientSynth(); musicBtn.textContent = "🎶"; musicBtn.classList.add("is-playing");
+            showToast(isBlobPreviewContext() ? "У прев’ю грає ніжна мелодія ✨" : "Грає ніжна мелодія ✨");
+            return;
+          }
+          audioMode = "mp3";
+          if (!bgMusic.getAttribute("src")) bgMusic.src = CONFIG.musicUrl;
+          const p = bgMusic.play();
+          if (p && typeof p.then === "function") {
+            p.then(function () {
+              if (audioMode === "mp3") { musicBtn.textContent = "🔊"; musicBtn.classList.add("is-playing"); showToast("Музику увімкнено 🎵"); }
+            }).catch(function () {
+              mp3Failed = true;
+              if (audioMode !== "off") { audioMode = "synth"; startAmbientSynth(); musicBtn.textContent = "🎶"; musicBtn.classList.add("is-playing"); showToast("Грає ніжна мелодія ✨"); }
+            });
+          }
+        } else {
+          bgMusic.pause(); stopAmbientSynth(); audioMode = "off";
+          musicBtn.textContent = "🔇"; musicBtn.classList.remove("is-playing"); showToast("Музику вимкнено");
+        }
+      });
+
+      const stage = byId("stage"), envelopeScene = byId("envelopeScene"), envelopeTilt = byId("envelopeTilt"), sealWrap = byId("sealWrap"), ringFill = byId("ringFill"), sealHoldPct = byId("sealHoldPct"), mainBtn = byId("mainBtn"), resetBtn = byId("resetBtn"), readingOverlay = byId("readingOverlay"), fullCard = byId("fullCard"), carouselBody = byId("carouselBody"), prevPageBtn = byId("prevPageBtn"), nextPageBtn = byId("nextPageBtn"), paginationDots = byId("paginationDots");
+      const RING_CIRCUMFERENCE = 314.16, HOLD_DURATION = 850;
+      const STATES = { CLOSED: "closed", CRACKING: "cracking", CRACKED: "cracked", OPENING: "opening", PEEK: "peek", PULLED: "pulled", EXPANDING: "expanding", READING: "reading", COLLAPSING: "collapsing" };
+      let currentState = STATES.CLOSED, pageIndex = 0, pageSwitchTimer = null, isTransitioning = false, activeTimer = null, holdStart = 0, holdRafId = null, isHolding = false;
+
+      if (envelopeScene && envelopeTilt && !prefersReducedMotion) {
+        envelopeScene.addEventListener("pointermove", function (e) {
+          const rect = envelopeScene.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+          const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+          envelopeTilt.style.setProperty("--mx", x.toFixed(1) + "%");
+          envelopeTilt.style.setProperty("--my", y.toFixed(1) + "%");
+        });
+      }
+
+      function renderDots() {
+        paginationDots.innerHTML = "";
+        LETTER_CONFIG.pages.forEach(function (_, idx) {
+          const dot = document.createElement("button");
+          dot.type = "button"; dot.className = "p-dot" + (idx === pageIndex ? " is-active" : "");
+          dot.setAttribute("aria-label", "Сторінка " + (idx + 1));
+          dot.addEventListener("click", function () { pageIndex = idx; renderPageContent(idx); });
+          paginationDots.appendChild(dot);
+        });
+      }
+      function renderPageContent(idx, instant) {
+        const page = LETTER_CONFIG.pages[idx];
+        if (!page) return;
+        clearTimeout(pageSwitchTimer);
+        pageSwitchTimer = null;
+        function applyContent() {
+          let html = '<div class="eyebrow">' + escapeXml(page.eyebrow) + '</div><h2>' + escapeXml(page.title) + '</h2>';
+          page.paragraphs.forEach(function (t) { html += "<p>" + escapeXml(t) + "</p>"; });
+          carouselBody.innerHTML = html; carouselBody.scrollTop = 0;
+          prevPageBtn.disabled = idx === 0; nextPageBtn.disabled = idx === LETTER_CONFIG.pages.length - 1;
+          renderDots();
+          carouselBody.classList.remove("is-switching");
+        }
+        if (instant) {
+          applyContent();
+          return;
+        }
+        carouselBody.classList.add("is-switching");
+        pageSwitchTimer = setTimeout(function () {
+          applyContent();
+          pageSwitchTimer = null;
+        }, 120);
+      }
+      renderPageContent(0, true);
+      prevPageBtn.addEventListener("click", function () { if (pageIndex > 0) { pageIndex--; renderPageContent(pageIndex); } });
+      nextPageBtn.addEventListener("click", function () { if (pageIndex < LETTER_CONFIG.pages.length - 1) { pageIndex++; renderPageContent(pageIndex); } });
+
+      const polinaNoteInput = byId("polinaNoteInput");
+      const polinaNoteStatus = byId("polinaNoteStatus");
+      try {
+        const savedNote = localStorage.getItem("polina_bday_note");
+        if (savedNote && polinaNoteInput) {
+          polinaNoteInput.value = savedNote;
+          polinaNoteStatus.textContent = "Збережено на цьому пристрої ✓";
+        }
+      } catch (e) {}
+      if (polinaNoteInput) {
+        polinaNoteInput.addEventListener("input", function () {
+          try {
+            localStorage.setItem("polina_bday_note", polinaNoteInput.value);
+            polinaNoteStatus.textContent = "Збережено на цьому пристрої ✓";
+          } catch (e) {
+            polinaNoteStatus.textContent = "Не вдалося зберегти локально";
+          }
+        });
+      }
+
+      let cardTouchStartX = 0;
+      fullCard.addEventListener("touchstart", function (e) { cardTouchStartX = e.changedTouches[0].clientX; }, { passive: true });
+      fullCard.addEventListener("touchend", function (e) {
+        const dx = e.changedTouches[0].clientX - cardTouchStartX;
+        if (Math.abs(dx) < 48) return;
+        if (dx < 0 && pageIndex < LETTER_CONFIG.pages.length - 1) { pageIndex++; renderPageContent(pageIndex); }
+        else if (dx > 0 && pageIndex > 0) { pageIndex--; renderPageContent(pageIndex); }
+      }, { passive: true });
+
+      byId("wishBtn").addEventListener("click", function () {
+        readingOverlay.classList.add("is-wishing");
+        setTimeout(function () { readingOverlay.classList.remove("is-wishing"); }, 2200);
+        showToast("Бажання відправлено у всесвіт ✨", 2500); playChime(783.99, 1.0); spawnWishLanterns(); triggerHaptic([15, 40, 20]);
+      });
+
+      function updateRing(p) {
+        const c = Math.max(0, Math.min(1, p));
+        ringFill.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - c)).toFixed(2);
+        if (sealHoldPct) sealHoldPct.textContent = Math.round(c * 100) + "%";
+      }
+      function stepHold(now) {
+        if (!isHolding) return;
+        const p = Math.min(1, (now - holdStart) / HOLD_DURATION);
+        updateRing(p);
+        if (p >= 1) { cancelHold(); crackSeal(); return; }
+        holdRafId = requestAnimationFrame(stepHold);
+      }
+      function startHold() {
+        if (currentScreen !== 1 || isTransitioning || currentState !== STATES.CLOSED) return;
+        ensureAudioCtx();
+        if (prefersReducedMotion) { crackSeal(); return; }
+        if (isHolding) return;
+        isHolding = true; holdStart = performance.now(); sealWrap.classList.add("is-holding");
+        mainBtn.textContent = "Тримай…"; triggerHaptic(15); holdRafId = requestAnimationFrame(stepHold);
+      }
+      function cancelHold() {
+        if (!isHolding) return;
+        isHolding = false; cancelAnimationFrame(holdRafId); holdRafId = null;
+        sealWrap.classList.remove("is-holding"); updateRing(0);
+        if (currentState === STATES.CLOSED) mainBtn.textContent = "Затисни, щоб зламати пломбу";
+      }
+      function setState(next) {
+        const map = {
+          closed: ["Затисни, щоб зламати пломбу", false, true],
+          cracking: ["Ламаю пломбу…", true, false],
+          cracked: ["Відкрити конверт", false, false],
+          opening: ["Відкривається…", true, false],
+          peek: ["Дістати лист", false, false],
+          pulled: ["Розгорнути лист", false, false],
+          expanding: ["Розгортається…", true, false],
+          reading: ["Розгорнути лист", true, false],
+          collapsing: ["Закривається…", true, false]
+        };
+        if (!map[next]) return;
+        currentState = next; stage.setAttribute("data-state", next);
+        const [txt, dis, hideReset] = map[next];
+        mainBtn.textContent = txt; mainBtn.disabled = dis; resetBtn.classList.toggle("hidden", hideReset);
+      }
+      function crackSeal() {
+        if (isTransitioning || currentState !== STATES.CLOSED) return;
+        isTransitioning = true; triggerHaptic(35); playChime(523.25, 0.5); setState(STATES.CRACKING);
+        activeTimer = setTimeout(function () { setState(STATES.CRACKED); isTransitioning = false; activeTimer = null; }, 850);
+      }
+      function openEnvelope() {
+        if (isTransitioning || currentState !== STATES.CRACKED) return;
+        isTransitioning = true; setState(STATES.OPENING);
+        activeTimer = setTimeout(function () { setState(STATES.PEEK); spawnConfettiBurst(42); playChime(659.25, 0.6); isTransitioning = false; activeTimer = null; }, 720);
+      }
+      function pullCardOut() {
+        if (isTransitioning || currentState !== STATES.PEEK) return;
+        isTransitioning = true; setState(STATES.PULLED);
+        activeTimer = setTimeout(function () { isTransitioning = false; activeTimer = null; }, 650);
+      }
+      function openReadingOverlay() {
+        if (isTransitioning || currentState !== STATES.PULLED) return;
+        isTransitioning = true; setState(STATES.EXPANDING);
+        activeTimer = setTimeout(function () { setState(STATES.READING); readingOverlay.classList.add("is-visible"); isTransitioning = false; activeTimer = null; }, 220);
+      }
+      function closeOverlayOnly() {
+        if (currentState !== STATES.READING) return;
+        readingOverlay.classList.remove("is-visible"); readingOverlay.classList.remove("is-wishing"); setState(STATES.PEEK);
+      }
+
+      window.addEventListener("pointerup", cancelHold);
+      window.addEventListener("pointercancel", cancelHold);
+
+      [envelopeScene, mainBtn].forEach(function (el) {
+        el.addEventListener("pointerdown", function () { if (currentState === STATES.CLOSED) startHold(); });
+        el.addEventListener("click", function () {
+          if (isTransitioning) return;
+          if (currentState === STATES.CRACKED) openEnvelope();
+          else if (currentState === STATES.PEEK) pullCardOut();
+          else if (currentState === STATES.PULLED) openReadingOverlay();
+        });
+      });
+      resetBtn.addEventListener("click", function () {
+        clearTimeout(activeTimer); activeTimer = null; cancelHold(); isTransitioning = false;
+        readingOverlay.classList.remove("is-visible"); readingOverlay.classList.remove("is-wishing"); pageIndex = 0; renderPageContent(0, true); setState(STATES.CLOSED);
+      });
+      byId("closeCardBtn").addEventListener("click", closeOverlayOnly);
+      byId("backToEnvBtn").addEventListener("click", closeOverlayOnly);
+
+      let photoIndex = 0;
+      const galleryCard = byId("galleryCard"), polaroidImg = byId("polaroidImg"), polaroidCaption = byId("polaroidCaption"), polaroidMeta = byId("polaroidMeta");
+      function makeSvgFallback(label, idx) {
+        const colors = [["#6e0916", "#e6be6c"], ["#3d0914", "#fff3c4"], ["#101728", "#e6be6c"], ["#4a154b", "#f5db93"], ["#580e1f", "#fff3c4"]];
+        const pair = colors[idx % colors.length];
+        return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 410"><rect width="400" height="410" fill="' + pair[0] + '"/><text x="200" y="185" text-anchor="middle" fill="' + pair[1] + '" font-size="64">✦</text><text x="200" y="255" text-anchor="middle" fill="#fff5dc" font-size="22" font-family="sans-serif">' + escapeXml(label) + '</text></svg>');
+      }
+      function preloadAdjacent(idx) {
+        const len = CONFIG.gallery.length;
+        if (len < 2) return;
+        [(idx + 1) % len, (idx - 1 + len) % len].forEach(function (i) {
+          const item = CONFIG.gallery[i];
+          if (item && item.src) { const img = new Image(); img.src = item.src; }
+        });
+      }
+      function renderPolaroid() {
+        const len = CONFIG.gallery.length; if (!len) return;
+        photoIndex = ((photoIndex % len) + len) % len;
+        const item = CONFIG.gallery[photoIndex], fb = makeSvgFallback(item.title, photoIndex);
+        galleryCard.classList.toggle("is-tilt-right", photoIndex % 2 === 1);
+        polaroidImg.classList.add("is-fading");
+        setTimeout(function () {
+          polaroidImg.onerror = function () { polaroidImg.onerror = null; polaroidImg.src = fb; polaroidImg.classList.remove("is-fading"); };
+          polaroidImg.onload = function () { polaroidImg.classList.remove("is-fading"); };
+          polaroidImg.src = item.src || fb;
+          polaroidCaption.textContent = item.title;
+          polaroidMeta.innerHTML = "<span>Кадр " + (photoIndex + 1) + " з " + len + " • " + escapeXml(item.date) + " • " + escapeXml(item.location) + "</span><span class='gallery-note'>" + escapeXml(item.note) + "</span>";
+          preloadAdjacent(photoIndex);
+        }, 120);
+      }
+      byId("prevPhoto").addEventListener("click", function () { photoIndex--; renderPolaroid(); });
+      byId("nextPhoto").addEventListener("click", function () { photoIndex++; renderPolaroid(); });
+      const galleryUploadInput = byId("galleryUploadInput");
+      if (galleryUploadInput) {
+        galleryUploadInput.addEventListener("change", function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const dataUrl = ev.target && ev.target.result;
+            if (!dataUrl) return;
+            CONFIG.gallery.push({
+              src: String(dataUrl),
+              title: "Новий кадр",
+              date: "Сьогодні",
+              location: "З пристрою",
+              note: "Додано спеціально для цього свята ✨"
+            });
+            photoIndex = CONFIG.gallery.length - 1;
+            renderPolaroid();
+            showToast("Фото додано до галереї 📸", 2200);
+          };
+          reader.readAsDataURL(file);
+          galleryUploadInput.value = "";
+        });
+      }
+      let galTouchX = 0;
+      galleryCard.addEventListener("touchstart", function (e) { galTouchX = e.changedTouches[0].clientX; }, { passive: true });
+      galleryCard.addEventListener("touchend", function (e) {
+        const dx = e.changedTouches[0].clientX - galTouchX;
+        if (Math.abs(dx) < 42) return;
+        if (dx < 0) photoIndex++; else photoIndex--;
+        renderPolaroid();
+      }, { passive: true });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && currentState === STATES.READING) { closeOverlayOnly(); return; }
+        if (currentState === STATES.READING) {
+          if (e.key === "ArrowLeft" && pageIndex > 0) { pageIndex--; renderPageContent(pageIndex); }
+          if (e.key === "ArrowRight" && pageIndex < LETTER_CONFIG.pages.length - 1) { pageIndex++; renderPageContent(pageIndex); }
+          return;
+        }
+        if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+        if (currentScreen === 1 && (e.key === " " || e.key === "Enter") && !e.repeat) {
+          e.preventDefault();
+          if (currentState === STATES.CLOSED) startHold();
+          else if (currentState === STATES.CRACKED) openEnvelope();
+          else if (currentState === STATES.PEEK) pullCardOut();
+          else if (currentState === STATES.PULLED) openReadingOverlay();
+          return;
+        }
+        if (e.key === "ArrowLeft") goToScreen(currentScreen - 1);
+        if (e.key === "ArrowRight") goToScreen(currentScreen + 1);
+      });
+      document.addEventListener("keyup", function (e) {
+        if (currentScreen === 1 && (e.key === " " || e.key === "Enter")) cancelHold();
+      });
+
+      const gameArena = byId("gameArena"), gameResult = byId("gameResult"), gameScoreEl = byId("gameScore"), gameComboEl = byId("gameCombo"), gameBestEl = byId("gameBest"), gameTimeEl = byId("gameTime"), gameProgressFill = byId("gameProgressFill");
+      let score = 0, combo = 1, lastHit = 0, timeLeft = 12, gameActive = false, highScore = 0;
+      try { highScore = Number(localStorage.getItem("polina_bday_highscore") || 0); } catch (e) {}
+      if (gameBestEl) gameBestEl.textContent = String(highScore);
+
+      function spawnTarget() {
+        if (!gameActive || currentScreen !== 3) return;
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.className = "game-target";
+        const isStar = Math.random() < 0.25;
+        btn.textContent = isStar ? "⭐" : ["💖", "💛", "✨", "💝"][Math.floor(Math.random() * 4)];
+        const rect = gameArena.getBoundingClientRect();
+        const leftPx = Math.round(Math.random() * Math.max(12, (rect.width || 300) - 56));
+        const topPx = Math.round(Math.random() * Math.max(12, (rect.height || 240) - 56));
+        btn.style.left = leftPx + "px";
+        btn.style.top = topPx + "px";
+        btn.addEventListener("pointerdown", function (e) {
+          e.preventDefault(); if (!gameActive) return;
+          const now = Date.now(); combo = (now - lastHit < 1000) ? Math.min(5, combo + 1) : 1; lastHit = now;
+          const pts = (isStar ? 3 : 1) * combo; score += pts;
+          gameScoreEl.textContent = String(score); gameComboEl.textContent = "x" + combo;
+          const popup = document.createElement("span");
+          popup.className = "score-popup";
+          popup.textContent = "+" + pts;
+          popup.style.left = (leftPx + 10) + "px";
+          popup.style.top = topPx + "px";
+          gameArena.appendChild(popup);
+          setTimeout(function () { if (popup.parentNode) popup.remove(); }, 650);
+          if (score > highScore) { highScore = score; gameBestEl.textContent = String(highScore); try { localStorage.setItem("polina_bday_highscore", String(highScore)); } catch (err) {} }
+          playChime(isStar ? 987.77 : 659.25 + combo * 45, 0.25);
+          btn.remove(); triggerHaptic(10);
+        });
+        gameArena.appendChild(btn);
+        setTimeout(function () { if (btn.parentNode) btn.remove(); }, 1300);
+      }
+      function startMiniGame() {
+        clearInterval(gameClock); clearInterval(gameSpawner);
+        gameArena.innerHTML = ""; gameResult.classList.add("hidden");
+        score = 0; combo = 1; lastHit = 0; timeLeft = 12; gameActive = true;
+        gameScoreEl.textContent = "0"; gameComboEl.textContent = "x1"; gameTimeEl.textContent = "12.0с";
+        gameProgressFill.style.width = "100%";
+        spawnTarget(); gameSpawner = setInterval(spawnTarget, 550);
+        gameClock = setInterval(function () {
+          if (currentScreen !== 3) { gameActive = false; clearInterval(gameClock); clearInterval(gameSpawner); return; }
+          timeLeft = Math.max(0, timeLeft - 0.1);
+          gameTimeEl.textContent = timeLeft.toFixed(1) + "с";
+          gameProgressFill.style.width = ((timeLeft / 12) * 100).toFixed(1) + "%";
+          if (timeLeft <= 0) {
+            gameActive = false; clearInterval(gameClock); clearInterval(gameSpawner);
+            gameArena.innerHTML = ""; gameResult.classList.remove("hidden");
+            gameResult.textContent = "Фініш! Твій рахунок: " + score + " (рекорд: " + highScore + ") 🎉";
+            spawnConfettiBurst(56); playChime(783.99, 0.8);
+          }
+        }, 100);
+      }
+      byId("restartGameBtn").addEventListener("click", startMiniGame);
+
+      const scratchCanvas = byId("scratchCanvas"), scratchPct = byId("scratchPct");
+      let scratchDone = false, scratchDown = false, activeScratchPointerId = null, lastScratchCheck = 0, scratchCount = 0;
+      byId("scratchText").textContent = CONFIG.scratchText;
+
+      function initScratch() {
+        const rect = scratchCanvas.parentElement.getBoundingClientRect();
+        const cssW = Math.max(260, Math.round(rect.width || 320)), cssH = Math.max(180, Math.round(rect.height || 210));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        scratchCanvas.width = cssW * dpr; scratchCanvas.height = cssH * dpr;
+        scratchCanvas.style.transition = "none"; scratchCanvas.style.opacity = "1";
+        scratchDone = false; scratchDown = false; activeScratchPointerId = null; scratchCount = 0; scratchPct.textContent = "Стерто: 0%";
+        const sctx = scratchCanvas.getContext("2d");
+        sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        sctx.globalCompositeOperation = "source-over";
+        const g = sctx.createLinearGradient(0, 0, cssW, cssH);
+        g.addColorStop(0, "#b08332"); g.addColorStop(0.5, "#fff3c4"); g.addColorStop(1, "#a67827");
+        sctx.fillStyle = g; sctx.fillRect(0, 0, cssW, cssH);
+        sctx.fillStyle = "rgba(52, 33, 28, 0.86)"; sctx.font = "700 16px Inter, sans-serif";
+        sctx.textAlign = "center"; sctx.textBaseline = "middle"; sctx.fillText("Зітри мене ✨", cssW / 2, cssH / 2);
+      }
+      function finishScratch() {
+        if (scratchDone) return;
+        scratchDone = true;
+        scratchCanvas.style.transition = "opacity 0.45s ease"; scratchCanvas.style.opacity = "0";
+        scratchPct.textContent = "Стерто: 100% — Подарунок відкрито! 🎉";
+        playChime(880, 0.9); triggerHaptic([18, 30, 18]); spawnConfettiBurst(64);
+      }
+      function doScratch(e) {
+        if (scratchDone) return;
+        const rect = scratchCanvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const sctx = scratchCanvas.getContext("2d");
+        sctx.globalCompositeOperation = "destination-out";
+        sctx.beginPath(); sctx.arc(x, y, 24, 0, Math.PI * 2); sctx.fill();
+        scratchCount++;
+        if (scratchCount % 12 === 0) spawnConfettiBurst(2, e.clientX, e.clientY);
+        const now = performance.now();
+        if (now - lastScratchCheck > 200) {
+          lastScratchCheck = now;
+          const data = sctx.getImageData(0, 0, scratchCanvas.width, scratchCanvas.height).data;
+          let cleared = 0, total = 0;
+          for (let i = 3; i < data.length; i += 64) { total++; if (data[i] < 128) cleared++; }
+          const pct = total ? Math.round((cleared / total) * 100) : 0;
+          scratchPct.textContent = "Стерто: " + pct + "%";
+          if (pct > 45) finishScratch();
+        }
+      }
+      scratchCanvas.addEventListener("pointerdown", function (e) {
+        if (activeScratchPointerId !== null) return;
+        ensureAudioCtx(); activeScratchPointerId = e.pointerId; scratchDown = true; doScratch(e);
+      });
+      scratchCanvas.addEventListener("pointermove", function (e) {
+        if (scratchDown && e.pointerId === activeScratchPointerId) doScratch(e);
+      });
+      function endScratch(e) {
+        if (e.pointerId === activeScratchPointerId) { scratchDown = false; activeScratchPointerId = null; }
+      }
+      window.addEventListener("pointerup", endScratch);
+      window.addEventListener("pointercancel", endScratch);
+      byId("revealScratchBtn").addEventListener("click", function () { ensureAudioCtx(); finishScratch(); });
+      byId("resetScratchBtn").addEventListener("click", function () { initScratch(); });
+
+      window.addEventListener("resize", function () {
+        resizeCanvas();
+        if (currentScreen === 4 && !scratchDone) initScratch();
+      }, { passive: true });
+
+      /* =====================================================================
+       * ОНОВЛЕНИЙ ГЕНЕРАТОР ASCII-ФОТО (#screen-5)
+       * - Надійний рендер через generateAsciiPortrait(img, options)
+       * - Підтримка 2 режимів: кольоровий <canvas> та текстовий <pre>
+       * - Безпечне автозавантаження CONFIG.asciiPhotoUrl (fetch->Blob з fallback)
+       * - Збереження останнього портрета в localStorage
+       * - Чіткий статус завантаження та обробка помилок експорту PNG
+       * ===================================================================== */
+      const asciiArtEl = byId("asciiArt"),
+        asciiFrameEl = byId("asciiFrame"),
+        asciiPhotoCanvas = byId("asciiPhotoCanvas"),
+        asciiStatusEl = byId("asciiStatus"),
+        toggleAsciiModeBtn = byId("toggleAsciiModeBtn"),
+        toggleAsciiRenderBtn = byId("toggleAsciiRenderBtn"),
+        saveAsciiPngBtn = byId("saveAsciiPngBtn"),
+        toggleAsciiBtn = byId("toggleAsciiBtn"),
+        toggleIcon = byId("toggleIcon"),
+        toggleText = byId("toggleText"),
+        themeBtn = byId("themeBtn"),
+        themeText = byId("themeText");
+
+      const THEMES = [
+        { name: "Золото", bg: "#05070e", color: "#ffdca2", glow: "rgba(255,194,107,0.45)" },
+        { name: "Рубін", bg: "#0d0205", color: "#ff9aa8", glow: "rgba(255,92,128,0.5)" },
+        { name: "Нічне сяйво", bg: "#02060d", color: "#b7e9ff", glow: "rgba(120,200,255,0.45)" }
+      ];
+      const ASCII_STORAGE_KEY = "polina_ascii_portrait_v1";
+      let themeIdx = 0, tick = 0, asciiPhotoTried = false;
+      let asciiRenderMode = "color"; // "color" (canvas) або "text" (pre)
+      let lastAsciiData = null; // { text, cols, rows, dataUrl? }
+      let lastLoadedPhoto = null;
+
+      function setAsciiStatus(msg, isError) {
+        if (!asciiStatusEl) return;
+        asciiStatusEl.textContent = msg || "";
+        asciiStatusEl.classList.toggle("is-error", Boolean(isError));
+      }
+
+      function renderHeartFrame() {
+        if (currentScreen !== 5 || asciiPaused || showingUploadedPhoto) return;
+        const W = 78, H = 34;
+        const banner = "✦  З ДНЕМ НАРОДЖЕННЯ, ПОЛІНО!  ✦";
+        const phase = tick * 0.16;
+        const beat = 1 + 0.045 * Math.sin(phase) + 0.02 * Math.sin(phase * 2);
+        const chars = " .'`^\",:;Il!i><~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$";
+        let out = "";
+        for (let y = 0; y < H; y++) {
+          const ny = (1.30 - (y / (H - 1)) * 2.48) / beat;
+          for (let x = 0; x < W; x++) {
+            const nx = (((x / (W - 1)) * 2 - 1) * 1.46) / beat;
+            const a = nx * nx + ny * ny - 1;
+            const val = a * a * a - nx * nx * ny * ny * ny;
+            if (val <= 0) {
+              const distFromEdge = -val;
+              const z = Math.sqrt(Math.max(0, Math.min(1, distFromEdge * 2.2)));
+              const lightX = -0.35 + 0.12 * Math.sin(phase * 0.8);
+              const lightY = 0.45 + 0.08 * Math.cos(phase * 0.8);
+              const lightDist = Math.sqrt((nx - lightX) * (nx - lightX) + (ny - lightY) * (ny - lightY));
+              const highlight = Math.max(0, 1 - lightDist * 0.85);
+              if (distFromEdge < 0.055) {
+                out += "@";
+              } else {
+                const wave = 0.5 + 0.5 * Math.sin(nx * 4.5 + ny * 3.5 - phase * 1.4);
+                const lum = Math.min(1, Math.max(0.08, z * 0.48 + highlight * 0.42 + wave * 0.10));
+                const idx = Math.min(chars.length - 1, Math.floor(lum * (chars.length - 1)));
+                out += chars[idx];
+              }
+            } else {
+              const spark = (val > 0.06 && val < 0.85 && ((x * 11 + y * 17 + tick * 2) % 67 === 0)) ? "✦" : " ";
+              out += spark;
+            }
+          }
+          out += "\n";
+        }
+        const pad = Math.max(0, Math.floor((W - banner.length) / 2));
+        out += "\n" + " ".repeat(pad) + banner;
+        asciiArtEl.textContent = out;
+        tick++;
+      }
+
+      // Надійна функція перетворення зображення у ASCII-портрет (кольоровий canvas + текстовий рядок)
+      function generateAsciiPortrait(img, options) {
+        const opts = options || {};
+        if (!img || !img.naturalWidth || !img.naturalHeight) {
+          throw new Error("Зображення не завантажилось або має нульовий розмір.");
+        }
+        const chars = opts.chars || " .,:;i1tfLCG08@";
+        const cols = opts.cols || (window.innerWidth < 480 ? 76 : 104);
+        const srcW = Math.max(1, img.naturalWidth);
+        const srcH = Math.max(1, img.naturalHeight);
+        const aspect = srcH / srcW;
+        const charRatio = 0.56;
+        const rows = Math.max(20, Math.min(130, Math.round(cols * aspect * charRatio)));
+
+        const sample = document.createElement("canvas");
+        sample.width = cols;
+        sample.height = rows;
+        const sctx = sample.getContext("2d", { willReadFrequently: true });
+        sctx.drawImage(img, 0, 0, cols, rows);
+
+        // Саме тут може виникнути SecurityError при CORS / file://
+        const data = sctx.getImageData(0, 0, cols, rows).data;
+
+        const cellW = 7, cellH = 11;
+        asciiPhotoCanvas.width = cols * cellW;
+        asciiPhotoCanvas.height = rows * cellH;
+        const pctx = asciiPhotoCanvas.getContext("2d");
+        pctx.fillStyle = THEMES[themeIdx].bg;
+        pctx.fillRect(0, 0, asciiPhotoCanvas.width, asciiPhotoCanvas.height);
+        pctx.font = "bold 10px ui-monospace, Menlo, Consolas, monospace";
+        pctx.textAlign = "center";
+        pctx.textBaseline = "middle";
+
+        let textOut = "";
+        for (let y = 0; y < rows; y++) {
+          for (let x = 0; x < cols; x++) {
+            const idx = (y * cols + x) * 4;
+            const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+            const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+            const ch = chars[Math.min(chars.length - 1, Math.floor(lum * (chars.length - 1)))];
+            textOut += ch;
+            if (ch === " ") continue;
+            pctx.fillStyle = "rgb(" + r + "," + g + "," + b + ")";
+            pctx.fillText(ch, x * cellW + cellW * 0.5, y * cellH + cellH * 0.5);
+          }
+          textOut += "\n";
+        }
+
+        let pngDataUrl = null;
+        try {
+          pngDataUrl = asciiPhotoCanvas.toDataURL("image/png");
+        } catch (e) {
+          pngDataUrl = null;
+        }
+
+        return { text: textOut, cols: cols, rows: rows, pngDataUrl: pngDataUrl };
+      }
+
+      function saveAsciiToStorage(result) {
+        if (!result) return;
+        try {
+          localStorage.setItem(ASCII_STORAGE_KEY, JSON.stringify({
+            text: result.text,
+            cols: result.cols,
+            rows: result.rows,
+            pngDataUrl: result.pngDataUrl || null
+          }));
+        } catch (e) {
+          // Якщо перевищено квоту localStorage — зберігаємо лише текстовий варіант
+          try {
+            localStorage.setItem(ASCII_STORAGE_KEY, JSON.stringify({
+              text: result.text,
+              cols: result.cols,
+              rows: result.rows,
+              pngDataUrl: null
+            }));
+          } catch (err) {}
+        }
+      }
+
+      function restoreAsciiFromStorage() {
+        try {
+          const raw = localStorage.getItem(ASCII_STORAGE_KEY);
+          if (!raw) return false;
+          const parsed = JSON.parse(raw);
+          if (!parsed || !parsed.text) return false;
+          lastAsciiData = parsed;
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function applyAsciiPortraitView() {
+        if (!lastAsciiData) return;
+        showingUploadedPhoto = true;
+        clearInterval(asciiTimer);
+        asciiTimer = null;
+
+        if (asciiRenderMode === "text") {
+          asciiPhotoCanvas.style.display = "none";
+          asciiArtEl.style.display = "block";
+          asciiArtEl.textContent = lastAsciiData.text;
+          toggleAsciiRenderBtn.textContent = "🎨 Кольоровий режим";
+        } else {
+          asciiArtEl.style.display = "none";
+          asciiPhotoCanvas.style.display = "block";
+          toggleAsciiRenderBtn.textContent = "Aa Текстовий режим";
+        }
+
+        toggleAsciiModeBtn.classList.remove("hidden");
+        toggleAsciiModeBtn.textContent = "💖 Показати серце";
+        toggleAsciiRenderBtn.classList.remove("hidden");
+        saveAsciiPngBtn.classList.remove("hidden");
+        toggleAsciiBtn.classList.add("hidden");
+      }
+
+      function renderPhotoAsAscii(img, silent) {
+        try {
+          const result = generateAsciiPortrait(img);
+          lastLoadedPhoto = img;
+          lastAsciiData = result;
+          saveAsciiToStorage(result);
+          applyAsciiPortraitView();
+          setAsciiStatus("ASCII-портрет готовий (" + result.cols + "×" + result.rows + ") ✨", false);
+          if (!silent) {
+            spawnConfettiBurst(52);
+            playChime(783.99, 0.8);
+          }
+          return true;
+        } catch (err) {
+          const msg = (err && err.name === "SecurityError")
+            ? "Браузер заблокував читання пікселів локального файлу. Натисни «Фото в ASCII», щоб обрати його вручну."
+            : "Не вдалося обробити зображення. Спробуй інший файл.";
+          setAsciiStatus(msg, true);
+          if (!silent) showToast(msg, 3600);
+          return false;
+        }
+      }
+
+      function loadAsciiPhotoFromConfig() {
+        const url = (CONFIG.asciiPhotoUrl || "").trim();
+        if (!url || asciiPhotoTried) return;
+        asciiPhotoTried = true;
+
+        setAsciiStatus("Завантажую " + url + "…", false);
+
+        // 1. Спочатку пробуємо fetch -> Blob -> createObjectURL (надійно для http/https)
+        if (window.fetch && window.location.protocol !== "file:") {
+          fetch(url)
+            .then(function (res) {
+              if (!res.ok) throw new Error("HTTP " + res.status);
+              return res.blob();
+            })
+            .then(function (blob) {
+              const objUrl = URL.createObjectURL(blob);
+              const img = new Image();
+              img.onload = function () {
+                if (currentScreen === 5 && !showingUploadedPhoto) {
+                  renderPhotoAsAscii(img, true);
+                } else {
+                  lastLoadedPhoto = img;
+                }
+                URL.revokeObjectURL(objUrl);
+              };
+              img.onerror = function () {
+                URL.revokeObjectURL(objUrl);
+                setAsciiStatus("Файл " + url + " не вдалося декодувати. Обери фото вручну кнопкою «Фото в ASCII».", true);
+              };
+              img.src = objUrl;
+            })
+            .catch(function () {
+              // Якщо fetch не вдався (наприклад, немає файлу) — fallback на звичайний Image
+              loadAsciiPhotoViaImageFallback(url);
+            });
+          return;
+        }
+
+        // 2. Fallback для file://
+        loadAsciiPhotoViaImageFallback(url);
+      }
+
+      function loadAsciiPhotoViaImageFallback(url) {
+        const img = new Image();
+        img.onload = function () {
+          const ok = renderPhotoAsAscii(img, true);
+          if (!ok && lastAsciiData) {
+            toggleAsciiModeBtn.classList.remove("hidden");
+            toggleAsciiModeBtn.textContent = "📷 Останній портрет";
+          }
+        };
+        img.onerror = function () {
+          if (restoreAsciiFromStorage()) {
+            toggleAsciiModeBtn.classList.remove("hidden");
+            toggleAsciiModeBtn.textContent = "📷 Останній портрет";
+            setAsciiStatus("Файл " + url + " не знайдено — доступний збережений портрет або обери фото вручну.", false);
+          } else {
+            toggleAsciiModeBtn.classList.add("hidden");
+            setAsciiStatus("Файл " + url + " не знайдено поруч із сайтом. Натисни «Фото в ASCII», щоб обрати фото.", true);
+          }
+        };
+        img.src = url;
+      }
+
+      function startAscii() {
+        clearInterval(asciiTimer);
+        showingUploadedPhoto = false;
+        asciiArtEl.style.display = "block";
+        asciiPhotoCanvas.style.display = "none";
+        saveAsciiPngBtn.classList.add("hidden");
+        toggleAsciiRenderBtn.classList.add("hidden");
+        toggleAsciiBtn.classList.remove("hidden");
+
+        if (lastLoadedPhoto || lastAsciiData || restoreAsciiFromStorage()) {
+          toggleAsciiModeBtn.classList.remove("hidden");
+          toggleAsciiModeBtn.textContent = "📷 Показати фото";
+        } else {
+          toggleAsciiModeBtn.classList.add("hidden");
+        }
+
+        asciiPaused = false;
+        toggleIcon.textContent = "⏸";
+        toggleText.textContent = "Пауза";
+        renderHeartFrame();
+        if (!prefersReducedMotion) asciiTimer = setInterval(renderHeartFrame, 85);
+
+        if (!lastLoadedPhoto && !asciiPhotoTried && CONFIG.asciiPhotoUrl) {
+          loadAsciiPhotoFromConfig();
+        }
+      }
+
+      toggleAsciiModeBtn.addEventListener("click", function () {
+        if (showingUploadedPhoto) {
+          startAscii();
+        } else if (lastLoadedPhoto) {
+          renderPhotoAsAscii(lastLoadedPhoto, false);
+        } else if (lastAsciiData) {
+          // Якщо є збережений у localStorage портрет (без живого img)
+          if (lastAsciiData.pngDataUrl) {
+            const img = new Image();
+            img.onload = function () {
+              const pctx = asciiPhotoCanvas.getContext("2d");
+              asciiPhotoCanvas.width = img.naturalWidth;
+              asciiPhotoCanvas.height = img.naturalHeight;
+              pctx.drawImage(img, 0, 0);
+              applyAsciiPortraitView();
+            };
+            img.src = lastAsciiData.pngDataUrl;
+          } else {
+            asciiRenderMode = "text";
+            applyAsciiPortraitView();
+          }
+        }
+      });
+
+      toggleAsciiRenderBtn.addEventListener("click", function () {
+        if (!showingUploadedPhoto) return;
+        asciiRenderMode = asciiRenderMode === "color" ? "text" : "color";
+        applyAsciiPortraitView();
+        triggerHaptic(8);
+      });
+
+      const asciiPhotoInput = byId("asciiPhotoInput");
+      if (asciiPhotoInput) {
+        asciiPhotoInput.addEventListener("change", function (e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          setAsciiStatus("Обробляю обране фото…", false);
+          const reader = new FileReader();
+          reader.onerror = function () {
+            setAsciiStatus("Помилка читання файлу. Спробуй інше фото.", true);
+          };
+          reader.onload = function (ev) {
+            const img = new Image();
+            img.onerror = function () {
+              setAsciiStatus("Не вдалося декодувати це зображення.", true);
+            };
+            img.onload = function () {
+              asciiRenderMode = "color";
+              const ok = renderPhotoAsAscii(img, false);
+              if (ok) showToast("Фото перетворено на ASCII ✨", 2400);
+            };
+            img.src = String((ev.target && ev.target.result) || "");
+          };
+          reader.readAsDataURL(file);
+          asciiPhotoInput.value = "";
+        });
+      }
+
+      saveAsciiPngBtn.addEventListener("click", function () {
+        if (!showingUploadedPhoto) return;
+        try {
+          const dataUrl = asciiPhotoCanvas.toDataURL("image/png");
+          const link = document.createElement("a");
+          link.download = "polina-ascii-portrait.png";
+          link.href = dataUrl;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          showToast("Портрет збережено у PNG 💾", 2400);
+        } catch (err) {
+          const msg = "Браузер заблокував експорт PNG (CORS/file://). Завантаж фото вручну через «Фото в ASCII» або відкрий сайт через GitHub Pages.";
+          setAsciiStatus(msg, true);
+          showToast(msg, 3800);
+        }
+      });
+
+      toggleAsciiBtn.addEventListener("click", function () {
+        asciiPaused = !asciiPaused;
+        toggleIcon.textContent = asciiPaused ? "▶" : "⏸"; toggleText.textContent = asciiPaused ? "Грати" : "Пауза";
+      });
+      themeBtn.addEventListener("click", function () {
+        themeIdx = (themeIdx + 1) % THEMES.length;
+        const t = THEMES[themeIdx];
+        asciiFrameEl.style.background = t.bg;
+        asciiArtEl.style.color = t.color;
+        asciiArtEl.style.textShadow = "0 0 8px " + t.glow;
+        themeText.textContent = t.name;
+        if (showingUploadedPhoto && lastLoadedPhoto) renderPhotoAsAscii(lastLoadedPhoto, true);
+        triggerHaptic(8);
+      });
+      asciiFrameEl.addEventListener("pointerdown", function (e) {
+        ensureAudioCtx(); spawnConfettiBurst(20, e.clientX, e.clientY); playChime(880 + Math.random() * 240, 0.25); triggerHaptic(8);
+      });
+      byId("burstBtn").addEventListener("click", function () {
+        spawnConfettiBurst(90); spawnWishLanterns(); playChime(880, 0.9); triggerHaptic([15, 25, 15]);
+        showToast("З Днем народження, Поліно! 🎉✨", 2500);
+      });
+    })();
+  </script>
+</body>
+</html>
